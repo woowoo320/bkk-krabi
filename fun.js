@@ -130,6 +130,12 @@ function playIntro() {
   intro.classList.remove("out", "gone"); intro.classList.add("show");
   document.documentElement.style.overflow = "hidden";
   introTimers.forEach(clearTimeout); introTimers = [];
+  if (window.playShow && !showing) { showing = true; window.playShow(() => { showing = false; intro.classList.remove("show"); void intro.offsetWidth; intro.classList.add("show"); introFx(); }); return; }
+  introFx();
+}
+let showing = false;
+function introFx() {
+  introTimers.forEach(clearTimeout); introTimers = [];
   for (let i = 0; i < 9; i++) introTimers.push(setTimeout(() => firework(innerWidth * (.15 + Math.random() * .7), innerHeight * (.15 + Math.random() * .5)), 900 + i * 260));
   introTimers.push(setTimeout(() => bubble(innerWidth / 2 - 40, innerHeight * .72, "빵빵!!!"), 700));
   $("#introgo").focus({ preventScroll: true });
