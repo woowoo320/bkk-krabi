@@ -46,6 +46,8 @@ const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const CITY = { 방콕: "Bangkok", 크라비: "Krabi Thailand", 돈므앙: "Don Mueang Bangkok" };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const settle = m => new Promise(res => { const t = setTimeout(res, 3500); google.maps.event.addListenerOnce(m, "idle", () => { clearTimeout(t); res(); }); });
+// 크게 확대·축소한 뒤에는 선명한 지도 조각이 다 올 때까지 기다려요 (흐릿한 덩어리 방지)
+const tiles = (m, ms) => new Promise(res => { const t = setTimeout(res, ms); google.maps.event.addListenerOnce(m, "tilesloaded", () => { clearTimeout(t); res(); }); });
 let loading = null;
 function loadG(key) {
   if (window.google && google.maps && google.maps.importLibrary) return Promise.resolve();
@@ -84,7 +86,7 @@ window.TripMap = { mount(root) {
       <button class="btn ghost" id="mprev" aria-label="이전 구간">‹</button><button class="btn ghost" id="mnext" aria-label="다음 구간">›</button></div>
     <div class="mapviews">${Object.entries(VIEWS).map(([k, v]) => `<button class="chip" data-mv="${k}" aria-pressed="${k === "all"}">${v[0]}</button>`).join("")}<button class="chip" id="mpins" aria-pressed="false">후보 핀</button></div>
   </div>
-  <div class="legend" style="margin:12px 0 22px">${["fly", "car", "boat"].map(m => `<span style="--c:${MODE[m][1]}">${MODE[m][0]}${m === "car" ? "·버스" : ""}</span>`).join("")}<span class="muted">핀을 누르면 구글에 등록된 영업시간·평점·사진이 떠요 · RESET 위치는 대략</span></div>
+  <div class="legend" style="margin-block:12px 22px">${["fly", "car", "boat"].map(m => `<span style="--c:${MODE[m][1]}">${MODE[m][0]}${m === "car" ? "·버스" : ""}</span>`).join("")}<span class="muted">핀을 누르면 구글에 등록된 영업시간·평점·사진이 떠요 · RESET 위치는 대략</span></div>
   <ol class="legs" id="mlegs">${LEGS.map(l => `<li><button data-leg="${l.i}"><span class="ld">${l.d}</span><span class="lm" style="--c:${MODE[l.m][1]}">${MODE[l.m][0]}</span><span class="lt"><b>${esc(P[l.a].n)} → ${esc(P[l.b].n)}</b><br><span class="muted">${esc(l.t)} · 약 ${Math.round(km(l.a, l.b)).toLocaleString("ko-KR")}km</span></span></button></li>`).join("")}</ol>`;
 
   const $ = s => root.querySelector(s);
@@ -119,7 +121,7 @@ window.TripMap = { mount(root) {
   async function drawAll() {
     for (let i = 0; i < LEGS.length; i++) { const pts = await legPath(i); prog[i] = prog[i] || new google.maps.Polyline({ ...polyOpts(LEGS[i], false), path: pts }); }
   }
-  function setProg(i, p) { prog[i].setPath(cut(paths[i], p)); }
+  function setProg(i, p) { prog[i].setPath(p <= 0 ? [] : cut(paths[i], p)); }
   function vehicle(i, p) {
     const l = LEGS[i], pts = paths[i], c = cut(pts, p), pos = c[c.length - 1];
     if (!veh) { const d = document.createElement("div"); d.className = "gveh"; veh = new AM({ map, position: pos, content: d, zIndex: 20 }); }
@@ -135,9 +137,9 @@ window.TripMap = { mount(root) {
   }
   async function showLeg(i, fresh) {
     const l = LEGS[i]; active = i; setCap(l); markList(i); setView("");
-    await legPath(i); const b = new google.maps.LatLngBounds(); paths[i].forEach(p => b.extend(p)); map.fitBounds(b, { top: 90, bottom: 90, left: 50, right: 50 });
+    await legPath(i); const z0 = map.getZoom(), tl = tiles(map, 2500); const b = new google.maps.LatLngBounds(); paths[i].forEach(p => b.extend(p)); map.fitBounds(b, { top: 90, bottom: 90, left: 50, right: 50 });
     prog.forEach((pl, j) => pl && pl.setOptions({ strokeWeight: j === i ? 7 : 4, strokeOpacity: j === i ? 1 : .55 }));
-    if (fresh) { setProg(i, 0); await settle(map); await sleep(RM ? 0 : 250); await animate(i, l.m === "fly" ? 2200 : 1500); }
+    if (fresh) { setProg(i, 0); await settle(map); if (Math.abs(map.getZoom() - z0) >= 3) await tl; await sleep(RM ? 0 : 250); await animate(i, l.m === "fly" ? 2200 : 1500); }
   }
   async function play(from) {
     token++; const me = token; playing = true; playBtn.textContent = "❚❚ 멈춤";
@@ -164,8 +166,8 @@ window.TripMap = { mount(root) {
     for (const c of cands) {
       if (!pinsOn) return;
       let h = cache[c.id];
-      if (h === undefined) {
-        try { const { places } = await Place.searchByText({ textQuery: c.name + " " + (CITY[c.area] || c.area), fields: ["id", "location"], maxResultCount: 1 }); h = places[0] ? { id: places[0].id, lat: places[0].location.lat(), lng: places[0].location.lng() } : null; }
+      if (h === undefined || (h === null && c.q)) {
+        try { const { places } = await Place.searchByText({ textQuery: c.q || (c.name + " " + (CITY[c.area] || c.area)), fields: ["id", "location"], maxResultCount: 1 }); h = places[0] ? { id: places[0].id, lat: places[0].location.lat(), lng: places[0].location.lng() } : null; }
         catch (e) { h = undefined; if (!candMk.length) { errEl.textContent = ""; $("#mpins").title = "Places API (New)를 켰는지 확인해 주세요"; } continue; }
         cache[c.id] = h; saveC();
       }
@@ -207,8 +209,9 @@ window.TripMap = { mount(root) {
         info.setContent(box); info.open({ map, anchor: stopMk[k] });
         try { const { places } = await Place.searchByText({ textQuery: P[k].q || P[k].n, locationBias: LL(k), fields: ["id"], maxResultCount: 1 }); if (places[0]) fillInfo(box, Place, places[0].id); else box.querySelector(".gload").textContent = "구글 정보를 찾지 못했어요."; } catch (e) { box.querySelector(".gload").textContent = "구글 정보를 가져오지 못했어요."; }
       }); });
-      keyBox.hidden = true; ready = true;
-      await drawAll(); showAll(); fitKeys(VIEWS.all[1]);
+      keyBox.hidden = true;
+      await settle(map); fitKeys(VIEWS.all[1]);
+      await drawAll(); showAll(); setCap(null); fitKeys(VIEWS.all[1]); ready = true;
     } catch (e) { ready = false; keyBox.hidden = false; errEl.textContent = e.message || "지도를 열지 못했어요."; loading = null; }
   }
   window.gm_authFailure = () => { keyBox.hidden = false; errEl.textContent = "키가 거절됐어요. 키를 다시 확인하거나, 허용된 사이트 주소에서 열었는지 확인해 주세요."; try { localStorage.removeItem(KEYN); } catch (e) {} };
