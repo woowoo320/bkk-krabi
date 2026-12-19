@@ -58,7 +58,7 @@ window.TripPlaces = { mount(root) {
         cache[c.id] = h; saveC();
       }
       if (!h) continue;
-      const d = document.createElement("div"); d.className = "gpin2" + (c.cat === "숙소" ? " stay" : ""); d.style.setProperty("--c", (CAT[c.cat] || ["", "#555"])[1]); d.textContent = (CAT[c.cat] || ["📍"])[0];
+      const d = document.createElement("div"); d.className = "gpin2" + (c.cat === "숙소" ? " stay" : ""); if (c.cat === "숙소") d.dataset.name = c.name; d.style.setProperty("--c", (CAT[c.cat] || ["", "#555"])[1]); d.textContent = (CAT[c.cat] || ["📍"])[0];
       const mk = new AM({ map: vis(c) ? map : null, position: { lat: h.lat, lng: h.lng }, content: d, title: c.name });
       const it = { c, h, mk }; mk.addListener("gmp-click", () => open(it)); items.push(it);
       if (items.length % 8 === 0) apply();
