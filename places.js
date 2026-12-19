@@ -25,7 +25,8 @@ window.TripPlaces = { mount(root) {
   </div>
   <ol class="plist" id="plist"></ol>`;
   const $ = s => root.querySelector(s);
-  let map, AM, Place, info, ready = false, items = [];
+  let map, AM, Place, info, ready = false, items = [], done = false;
+  const missing = new Set();
   const cache = (() => { try { return JSON.parse(localStorage.getItem(PLN) || "{}"); } catch (e) { return {}; } })();
   const saveC = () => { try { localStorage.setItem(PLN, JSON.stringify(cache)); } catch (e) {} };
   const vis = c => (area === "전체" || c.area === area) && (cat === "전체" || c.cat === cat);
@@ -40,7 +41,8 @@ window.TripPlaces = { mount(root) {
     const b = new google.maps.LatLngBounds(); let n = 0;
     items.forEach(it => { const on = vis(it.c); it.mk.map = on ? map : null; if (on) { b.extend(it.mk.position); n++; } });
     if (n > 1) map.fitBounds(b, 60); else if (n === 1) { map.setCenter(b.getCenter()); map.setZoom(15); }
-    $("#pnote").textContent = n < all.filter(vis).length ? "나머지 핀은 위치를 찾는 중이에요…" : "";
+    const want = all.filter(vis), lost = want.filter(c => missing.has(c.id)).length;
+    $("#pnote").textContent = !done && n + lost < want.length ? "나머지 핀은 위치를 찾는 중이에요…" : lost ? `${lost}곳은 구글 지도에서 위치를 못 찾아 목록에만 있어요` : "";
   }
   async function open(it) {
     const c = it.c, box = document.createElement("div"); box.className = "ginfo";
@@ -52,18 +54,18 @@ window.TripPlaces = { mount(root) {
   async function locate() {
     for (const c of all) {
       let h = cache[c.id];
-      if (h === undefined) {
+      if (h === undefined || (h === null && c.q)) {
         try { const { places } = await Place.searchByText({ textQuery: c.q || (c.name + " " + (CITY[c.area] || c.area)), fields: ["id", "location"], maxResultCount: 1 }); h = places[0] ? { id: places[0].id, lat: places[0].location.lat(), lng: places[0].location.lng() } : null; }
-        catch (e) { continue; }
+        catch (e) { missing.add(c.id); continue; }
         cache[c.id] = h; saveC();
       }
-      if (!h) continue;
+      if (!h) { missing.add(c.id); continue; }
       const d = document.createElement("div"); d.className = "gpin2" + (c.cat === "숙소" ? " stay" : ""); if (c.cat === "숙소") d.dataset.name = c.name; d.style.setProperty("--c", (CAT[c.cat] || ["", "#555"])[1]); d.textContent = (CAT[c.cat] || ["📍"])[0];
       const mk = new AM({ map: vis(c) ? map : null, position: { lat: h.lat, lng: h.lng }, content: d, title: c.name });
       const it = { c, h, mk }; mk.addListener("gmp-click", () => open(it)); items.push(it);
       if (items.length % 8 === 0) apply();
     }
-    apply();
+    done = true; apply();
   }
   async function start(key) {
     $("#perr").textContent = "";

@@ -151,13 +151,13 @@ window.TRIP = {
     { id: "b-krachao", area: "방콕", cat: "액티비티", name: "방끄라짜오 자전거", desc: "'방콕의 허파' 녹지 섬. 정글 자전거길, 새 관찰탑, 물 위 산책로", price: "2인 약 2~3만 원", cost: 25000, when: "반나절, 아침 일찍", url: "https://www.visitthailandtoday.com/guides/bang-krachao-guide" },
     // 돈므앙
     { id: "n-market", area: "돈므앙", cat: "음식·시장", name: "돈므앙 신시장 (딸랏마이)", desc: "현지 시장, 늦은 저녁까지 길거리 음식", price: "먹는 값만", cost: 0, when: "1/5 밤" },
-    { id: "n-songprapa", area: "돈므앙", cat: "음식·시장", name: "쏭쁘라파 로드 식당", desc: "공항 옆 태국·이산 음식점들", price: "먹는 값만", cost: 0, when: "1/5 밤" },
+    { id: "n-songprapa", area: "돈므앙", cat: "음식·시장", name: "쏭쁘라파 로드 식당", q: "Song Prapha Road Don Mueang Bangkok", desc: "공항 옆 태국·이산 음식점들", price: "먹는 값만", cost: 0, when: "1/5 밤" },
     { id: "n-rest", area: "돈므앙", cat: "휴식", name: "숙소에서 쉬기", desc: "1/6 밤 비행 후 샤먼 야간 환승이 있어서 체력 아끼기", price: "무료", cost: 0, when: "1/6 오전" },
     // 크라비 · 섬 투어 (피피 최종 후보는 위 결정 카드)
     { id: "k-sunrise", area: "크라비", cat: "섬 투어", name: "피피 선라이즈", desc: "사람 몰리기 전 마야베이, 4섬도 들름. 평점 4.6 (27)", price: "약 19만 원 + 공원비 800바트", cost: 222000, when: "6:00~15:30", url: "https://www.klook.com/en-AU/activity/125271-krabi-phi-phi-islands-sunrise-tour-4-islands-by-speedboat/" },
     { id: "k-plankton", area: "크라비", cat: "섬 투어", name: "피피 선셋 + 야광 플랑크톤 + 바비큐", desc: "밤바다 플랑크톤 수영, 해변 저녁. 평점 4.5 (112)", price: "약 22만 원 + 공원비 800바트", cost: 252000, when: "약 9시간, 밤까지", url: "https://www.headout.com/phi-phi-islands-tickets/from-krabi-phi-phi-and-4-islands-sunset-with-bioluminescent-plankton-tour-e-36658/" },
     { id: "k-hong", area: "크라비", cat: "섬 투어", name: "홍섬 스피드보트", desc: "절벽 속 석호, 잔잔하고 덜 붐빔", price: "약 12만 원 + 공원비 600바트", cost: 144000, when: "9:00부터 약 6시간", url: "https://aaa.com/tripcanvas/thing-to-do/hong-islands-one-day-tour-by-speed-boat-(from-ao-nang%2C-krabi)-188931P10" },
-    { id: "k-4island", area: "크라비", cat: "섬 투어", name: "4섬 롱테일보트", desc: "가깝고 짧음, 치킨섬 스노클링, 탈레웩 모래길. 평점 4.8 (12)", price: "약 8만 원 + 공원비 400바트", cost: 96000, when: "8:00~14:00", url: "https://www.klook.com/activity/213790-krabi-4-islands-premium-longtail-boat-tour/" },
+    { id: "k-4island", area: "크라비", cat: "섬 투어", name: "4섬 롱테일보트", q: "Poda Island Krabi", desc: "가깝고 짧음, 치킨섬 스노클링, 탈레웩 모래길. 평점 4.8 (12)", price: "약 8만 원 + 공원비 400바트", cost: 96000, when: "8:00~14:00", url: "https://www.klook.com/activity/213790-krabi-4-islands-premium-longtail-boat-tour/" },
     { id: "k-private", area: "크라비", cat: "섬 투어", name: "피피 프라이빗 스피드보트", desc: "둘만, 코스·시간 자유", price: "배 1척 약 75만 원", cost: 782000, when: "약 8시간", url: "https://www.aaa.com/tripcanvas/thing-to-do/private-speedboat-tour-to-phi-phi-islands-from-krabi-56400P19" },
     // 크라비 · 체험
     { id: "k-dws", area: "크라비", cat: "체험", name: "딥워터 솔로", desc: "밧줄 없이 바다 위 절벽을 오르다 바다로 점프. 롱테일, 해변 점심, 스노클링. 초보 가능, 수영 필요", price: "2인 약 12만 원", cost: 120000, when: "3~5시간, 물때 따라", url: "https://basecamptonsai.substack.com/p/ready-to-try-deep-water-solo" },
