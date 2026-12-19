@@ -26,6 +26,11 @@ function write(col, id, data) {
   if (data === null) delete S[col][id]; else S[col][id] = data;
   render();
   if (mode === "local") { saveLocal(); return; }
+  if (mode === "sheet") {
+    saveLocal();
+    window.TripSync.put(col, id, data).catch(() => toast("공유 저장소에 저장하지 못했어요. 인터넷을 확인해 주세요."));
+    return;
+  }
   const path = col + "/" + id;
   queue[path] = (queue[path] || Promise.resolve()).then(() =>
     data === null ? db.doc(path).delete() : db.doc(path).set(data)
@@ -42,7 +47,7 @@ async function connect() {
   let loaded = 0;
   const timer = setTimeout(() => { if (!ready) { goLocal("공유 저장소에 연결하지 못해서 이 브라우저에만 저장돼요."); } }, 12000);
   try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
-  if (!db) { clearTimeout(timer); goLocal("공유 저장소가 없는 화면이라 이 브라우저에만 저장돼요."); return; }
+  if (!db) { clearTimeout(timer); connectSheet(); return; }
   const seen = new Set();
   COLS.forEach(c => {
     db.collection(c).onSnapshot(snap => {
@@ -54,6 +59,27 @@ async function connect() {
     }, err => { if (!ready) { clearTimeout(timer); goLocal("공유 저장소를 쓸 수 없어서 이 브라우저에만 저장돼요."); } });
   });
 }
+// GitHub Pages 사이트에서는 구글 시트를 공유 저장소로 써요.
+async function connectSheet() {
+  const SY = window.TripSync;
+  if (!SY || !SY.url()) { goLocal("아직 공유 저장소가 연결되지 않아 이 폰(브라우저)에만 저장돼요."); return; }
+  setSync("공유 저장소 연결 중…");
+  const take = d => { COLS.forEach(c => S[c] = d[c] || {}); saveLocal(); render(); };
+  try {
+    const d = await SY.start(take);
+    loadLocal();
+    const empty = !COLS.some(c => d[c] && Object.keys(d[c]).length);
+    if (empty) { // 처음 연결할 때만: 이 폰에 있던 내용을 시트로 올려요.
+      const ups = []; COLS.forEach(c => Object.entries(S[c]).forEach(([id, v]) => ups.push(SY.put(c, id, v))));
+      await Promise.allSettled(ups);
+    } else take(d);
+    mode = "sheet"; ready = true;
+    setSync("둘이 같이 보는 공유 저장소에 저장돼요. 추가한 장소와 찜이 서로의 폰에 보여요.");
+    render();
+  } catch (e) { goLocal("공유 저장소에 연결하지 못해서 이 폰(브라우저)에만 저장돼요."); }
+}
+window.__trip = { write: (c, id, d) => write(c, id, d), get: (c, id) => get(c, id), names: () => names(), isReady: () => ready, toast: t => toast(t) };
+
 function goLocal(msg) { if (ready) return; mode = "local"; ready = true; loadLocal(); setSync(msg); render(); }
 
 let tt;
@@ -338,6 +364,7 @@ function vInfo() {
 const VIEWS = { home: vHome, days: vDays, map: () => "", places: () => "", pick: vPick, money: vMoney, todo: vTodo, info: vInfo };
 let cur = "home", pending = false;
 function render() {
+  document.dispatchEvent(new Event("trip:data"));
   const el = $("#v-" + cur);
   if (cur === "places") { if (!el.dataset.built && window.TripPlaces) { el.dataset.built = 1; window.TripPlaces.mount(el); } return; }
   if (cur === "map") { if (!el.dataset.built && window.TripMap) { el.dataset.built = 1; window.TripMap.mount(el); } return; }
