@@ -2,17 +2,17 @@
 {
 const P = {
   home: { n: "집 (의정부)", lat: 37.738, lon: 127.034 },
-  ICN: { n: "인천공항", lat: 37.4602, lon: 126.4407 },
-  PKX: { n: "베이징 다싱", lat: 39.509, lon: 116.411 },
-  BKK: { n: "수완나품(BKK)", lat: 13.69, lon: 100.75 },
-  UTOR: { n: "U TOR 야오와랏", lat: 13.7326, lon: 100.5135 },
-  DMK: { n: "돈므앙(DMK)", lat: 13.9126, lon: 100.6068 },
-  RESET: { n: "RESET at DMK", lat: 13.935, lon: 100.64, approx: true },
-  KBV: { n: "크라비 공항", lat: 8.0992, lon: 98.9862 },
-  AONANG: { n: "Frank 아오낭", lat: 8.0326, lon: 98.8238 },
-  RAILAY: { n: "라일레이", lat: 8.0115, lon: 98.837 },
-  PHIPHI: { n: "피피섬", lat: 7.7407, lon: 98.7784 },
-  XMN: { n: "샤먼 가오치", lat: 24.544, lon: 118.128 }
+  ICN: { q: "Incheon International Airport", n: "인천공항", lat: 37.4602, lon: 126.4407 },
+  PKX: { q: "Beijing Daxing International Airport", n: "베이징 다싱", lat: 39.509, lon: 116.411 },
+  BKK: { q: "Suvarnabhumi Airport", n: "수완나품(BKK)", lat: 13.69, lon: 100.75 },
+  UTOR: { q: "U TOR Yaowarat Bangkok", n: "U TOR 야오와랏", lat: 13.7326, lon: 100.5135 },
+  DMK: { q: "Don Mueang International Airport", n: "돈므앙(DMK)", lat: 13.9126, lon: 100.6068 },
+  RESET: { q: "RESET at DMK Don Mueang", n: "RESET at DMK", lat: 13.935, lon: 100.64, approx: true },
+  KBV: { q: "Krabi International Airport", n: "크라비 공항", lat: 8.0992, lon: 98.9862 },
+  AONANG: { q: "Frank Hotel Ao Nang Krabi", n: "Frank 아오낭", lat: 8.0326, lon: 98.8238 },
+  RAILAY: { q: "Railay Beach Krabi", n: "라일레이", lat: 8.0115, lon: 98.837 },
+  PHIPHI: { q: "Phi Phi Islands", n: "피피섬", lat: 7.7407, lon: 98.7784 },
+  XMN: { q: "Xiamen Gaoqi International Airport", n: "샤먼 가오치", lat: 24.544, lon: 118.128 }
 };
 const LEGS = [
   ["12/29", "home", "ICN", "bus", "7200 공항버스, 10:00쯤 출발"],
@@ -58,6 +58,18 @@ function loadG(key) {
     setTimeout(() => rej(new Error("구글 지도 불러오기가 너무 오래 걸려요.")), 20000);
   }));
 }
+
+const FIELDS = ["displayName", "formattedAddress", "rating", "userRatingCount", "regularOpeningHours", "photos", "nationalPhoneNumber", "priceLevel"];
+async function fillInfo(box, Place, id, extra, fallback) {
+  try {
+    const p = new Place({ id });
+    await p.fetchFields({ fields: FIELDS });
+    const ph = p.photos && p.photos[0] ? `<img src="${esc(p.photos[0].getURI({ maxWidth: 400 }))}" alt="">` : "";
+    const hrs = p.regularOpeningHours ? `<details><summary>영업시간</summary>${p.regularOpeningHours.weekdayDescriptions.map(esc).join("<br>")}</details>` : "";
+    box.innerHTML = `${ph}<b>${esc(p.displayName || "")}</b>${extra || ""}${p.rating ? `<div>★ ${p.rating} (${(p.userRatingCount || 0).toLocaleString("ko-KR")})</div>` : ""}<div class="muted">${esc(p.formattedAddress || "")}</div>${p.nationalPhoneNumber ? `<div>${esc(p.nationalPhoneNumber)}</div>` : ""}${hrs}${fallback || ""}`;
+  } catch (e) { const l = box.querySelector(".gload"); if (l) l.textContent = "구글 정보를 가져오지 못했어요."; }
+}
+window.TripGM = { KEYN, loadG, esc, CITY, fillInfo, key: () => { try { return localStorage.getItem(KEYN); } catch (e) { return null; } }, setKey: v => { try { v ? localStorage.setItem(KEYN, v) : localStorage.removeItem(KEYN); } catch (e) {} } };
 
 window.TripMap = { mount(root) {
   const total = LEGS.reduce((a, l) => a + km(l.a, l.b), 0), flights = LEGS.filter(l => l.m === "fly").length;
@@ -166,15 +178,10 @@ window.TripMap = { mount(root) {
   }
   async function openInfo(c, h, mk) {
     const box = document.createElement("div"); box.className = "ginfo";
-    box.innerHTML = `<b>${esc(c.name)}</b><div class="muted">${esc(c.cat)} · ${esc(c.price)}</div><div class="gload">구글 정보를 불러오는 중…</div>`;
+    const extra = `<div class="muted">${esc(c.cat)} · ${esc(c.price)}</div>`;
+    box.innerHTML = `<b>${esc(c.name)}</b>${extra}<div class="gload">구글 정보를 불러오는 중…</div>`;
     info.setContent(box); info.open({ map, anchor: mk });
-    try {
-      const p = new Place({ id: h.id });
-      await p.fetchFields({ fields: ["displayName", "formattedAddress", "rating", "userRatingCount", "regularOpeningHours", "photos", "nationalPhoneNumber", "websiteURI"] });
-      const ph = p.photos && p.photos[0] ? `<img src="${esc(p.photos[0].getURI({ maxWidth: 400 }))}" alt="">` : "";
-      const hrs = p.regularOpeningHours ? `<details><summary>영업시간</summary>${p.regularOpeningHours.weekdayDescriptions.map(esc).join("<br>")}</details>` : "";
-      box.innerHTML = `${ph}<b>${esc(p.displayName || c.name)}</b><div class="muted">${esc(c.cat)} · ${esc(c.price)}</div>${p.rating ? `<div>★ ${p.rating} (${(p.userRatingCount || 0).toLocaleString("ko-KR")})</div>` : ""}<div class="muted">${esc(p.formattedAddress || "")}</div>${p.nationalPhoneNumber ? `<div>${esc(p.nationalPhoneNumber)}</div>` : ""}${hrs}<p>${esc(c.desc || "")}</p>`;
-    } catch (e) { box.querySelector(".gload").textContent = "구글 정보를 가져오지 못했어요. 내용: " + esc(c.desc || ""); }
+    fillInfo(box, Place, h.id, extra, `<p>${esc(c.desc || "")}</p>`);
   }
   $("#mpins").onclick = async () => {
     if (!ready) return; pinsOn = !pinsOn; $("#mpins").setAttribute("aria-pressed", pinsOn);
@@ -190,7 +197,16 @@ window.TripMap = { mount(root) {
       AM = marker.AdvancedMarkerElement; Place = places.Place;
       map = new GMap($("#gmap"), { center: { lat: 20, lng: 112 }, zoom: 4, mapId: "DEMO_MAP_ID", mapTypeControl: false, streetViewControl: false, gestureHandling: "greedy", clickableIcons: true });
       info = new InfoWindow();
-      Object.keys(P).forEach(k => { if (!LEGS.some(l => l.a === k || l.b === k)) return; const d = document.createElement("div"); d.className = "gstop"; d.textContent = P[k].n; stopMk[k] = new AM({ map, position: LL(k), content: d, zIndex: 10 }); });
+      map.addListener("click", e => {
+        if (!e.placeId) return; e.stop();
+        const box = document.createElement("div"); box.className = "ginfo"; box.innerHTML = '<div class="gload">구글 정보를 불러오는 중…</div>';
+        info.setContent(box); info.setPosition(e.latLng); info.open({ map }); fillInfo(box, Place, e.placeId);
+      });
+      Object.keys(P).forEach(k => { if (!LEGS.some(l => l.a === k || l.b === k)) return; const d = document.createElement("div"); d.className = "gstop"; d.textContent = P[k].n; stopMk[k] = new AM({ map, position: LL(k), content: d, zIndex: 10 }); stopMk[k].addListener("gmp-click", async () => {
+        const box = document.createElement("div"); box.className = "ginfo"; box.innerHTML = `<b>${esc(P[k].n)}</b><div class="gload">구글 정보를 불러오는 중…</div>`;
+        info.setContent(box); info.open({ map, anchor: stopMk[k] });
+        try { const { places } = await Place.searchByText({ textQuery: P[k].q || P[k].n, locationBias: LL(k), fields: ["id"], maxResultCount: 1 }); if (places[0]) fillInfo(box, Place, places[0].id); else box.querySelector(".gload").textContent = "구글 정보를 찾지 못했어요."; } catch (e) { box.querySelector(".gload").textContent = "구글 정보를 가져오지 못했어요."; }
+      }); });
       keyBox.hidden = true; ready = true;
       await drawAll(); showAll(); fitKeys(VIEWS.all[1]);
     } catch (e) { ready = false; keyBox.hidden = false; errEl.textContent = e.message || "지도를 열지 못했어요."; loading = null; }

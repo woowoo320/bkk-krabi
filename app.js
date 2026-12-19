@@ -62,6 +62,7 @@ function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add
 // ---------- 데이터 도우미 ----------
 const names = () => ({ a: (S.settings.names || {}).a || "현우", b: (S.settings.names || {}).b || "해인" });
 const allCands = () => T.cands.concat(Object.entries(S.custom).map(([id, c]) => ({ ...c, id, custom: true })));
+window.__allCands = () => allCands();
 const candById = id => allCands().find(c => c.id === id);
 const dayById = id => T.days.find(d => d.id === id);
 const dayAreas = { d1229: [], d1230: ["방콕"], d1231: ["방콕"], d0101: ["방콕", "크라비"], d0102: ["크라비"], d0103: ["크라비"], d0104: ["크라비"], d0105: ["크라비", "돈므앙"], d0106: ["돈므앙", "방콕"], d0107: [] };
@@ -334,10 +335,11 @@ function vInfo() {
 }
 
 // ---------- 렌더 ----------
-const VIEWS = { home: vHome, days: vDays, map: () => "", pick: vPick, money: vMoney, todo: vTodo, info: vInfo };
+const VIEWS = { home: vHome, days: vDays, map: () => "", places: () => "", pick: vPick, money: vMoney, todo: vTodo, info: vInfo };
 let cur = "home", pending = false;
 function render() {
   const el = $("#v-" + cur);
+  if (cur === "places") { if (!el.dataset.built && window.TripPlaces) { el.dataset.built = 1; window.TripPlaces.mount(el); } return; }
   if (cur === "map") { if (!el.dataset.built && window.TripMap) { el.dataset.built = 1; window.TripMap.mount(el); } return; }
   const a = document.activeElement;
   if (a && el.contains(a) && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /text|search|number|url/.test(a.type)))) { pending = true; return; }
