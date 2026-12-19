@@ -382,3 +382,5 @@ body.disco .hero{animation:disco .35s steps(1) infinite}
 .plist{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .plist button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid rgba(128,128,128,.25);background:transparent;color:inherit;font:inherit;cursor:pointer}
 .plist .pe{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:18px}
+
+.gpin2.stay{width:42px;height:42px;font-size:22px;border-width:3px;z-index:5}

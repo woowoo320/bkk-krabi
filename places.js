@@ -1,16 +1,21 @@
 // 먹거리·놀거리 지도: 이동 동선 없이 후보 장소만 구글 지도에 모아 보여줘요.
 {
-const CAT = { "음식·시장": ["🍜", "#e8590c"], "카페·갤러리": ["☕", "#8d6e63"], "체험": ["🎡", "#7048e8"], "액티비티": ["🧗", "#d6336c"], "휴식": ["🌿", "#2f9e44"], "섬 투어": ["🏝️", "#1c7ed6"], "코끼리": ["🐘", "#868e96"], "마사지": ["💆", "#c2255c"] };
+const CAT = { "숙소": ["🏨", "#0a6b74"], "음식·시장": ["🍜", "#e8590c"], "카페·갤러리": ["☕", "#8d6e63"], "체험": ["🎡", "#7048e8"], "액티비티": ["🧗", "#d6336c"], "휴식": ["🌿", "#2f9e44"], "섬 투어": ["🏝️", "#1c7ed6"], "코끼리": ["🐘", "#868e96"], "마사지": ["💆", "#c2255c"] };
 const AREAS = { 방콕: { lat: 13.74, lng: 100.53, z: 12 }, 크라비: { lat: 8.04, lng: 98.85, z: 11 }, 돈므앙: { lat: 13.92, lng: 100.61, z: 13 } };
 const PLN = "trip-gm-places";
 window.TripPlaces = { mount(root) {
   const G = window.TripGM, esc = G.esc, CITY = G.CITY;
-  const all = (window.__allCands ? window.__allCands() : window.TRIP.cands);
+  const HOTELS = [
+    { id: "h-utor", name: "U TOR 야오와랏", area: "방콕", cat: "숙소", price: "12/29 → 1/1 (3박)", desc: "디럭스 욕조, 더블, 조식 포함", q: "U TOR Yaowarat Bangkok" },
+    { id: "h-frank", name: "Frank 아오낭", area: "크라비", cat: "숙소", price: "1/1 → 1/5 (4박)", desc: "디럭스, 조식 표시 없음", q: "Frank Hotel Ao Nang Krabi" },
+    { id: "h-reset", name: "RESET at DMK", area: "돈므앙", cat: "숙소", price: "1/5 → 1/6 (1박)", desc: "조식 없음, 환불 불가. 공항에서 7.4km", q: "RESET at DMK Don Mueang Bangkok" }
+  ];
+  const all = HOTELS.concat(window.__allCands ? window.__allCands() : window.TRIP.cands);
   let area = "전체", cat = "전체";
   const cats = ["전체", ...Object.keys(CAT).filter(c => all.some(x => x.cat === c))];
   root.innerHTML = `
   <h2>먹거리·놀거리 지도</h2>
-  <p class="lead">후보 ${all.length}곳만 모아 본 지도예요. 핀을 누르면 구글에 등록된 사진, 평점, 영업시간이 떠요.</p>
+  <p class="lead">숙소 3곳과 후보 ${all.length - 3}곳만 모아 본 지도예요. 핀을 누르면 구글에 등록된 사진, 평점, 영업시간이 떠요.</p>
   <div class="chips" id="pa">${["전체", ...Object.keys(AREAS)].map(a => `<button class="chip" data-a="${a}" aria-pressed="${a === "전체"}">${a}</button>`).join("")}</div>
   <div class="chips" id="pc">${cats.map(c => `<button class="chip" data-c="${c}" aria-pressed="${c === "전체"}">${CAT[c] ? CAT[c][0] + " " : ""}${c}</button>`).join("")}</div>
   <div class="mapbox"><div id="pmap"></div>
@@ -48,12 +53,12 @@ window.TripPlaces = { mount(root) {
     for (const c of all) {
       let h = cache[c.id];
       if (h === undefined) {
-        try { const { places } = await Place.searchByText({ textQuery: c.name + " " + (CITY[c.area] || c.area), fields: ["id", "location"], maxResultCount: 1 }); h = places[0] ? { id: places[0].id, lat: places[0].location.lat(), lng: places[0].location.lng() } : null; }
+        try { const { places } = await Place.searchByText({ textQuery: c.q || (c.name + " " + (CITY[c.area] || c.area)), fields: ["id", "location"], maxResultCount: 1 }); h = places[0] ? { id: places[0].id, lat: places[0].location.lat(), lng: places[0].location.lng() } : null; }
         catch (e) { continue; }
         cache[c.id] = h; saveC();
       }
       if (!h) continue;
-      const d = document.createElement("div"); d.className = "gpin2"; d.style.setProperty("--c", (CAT[c.cat] || ["", "#555"])[1]); d.textContent = (CAT[c.cat] || ["📍"])[0];
+      const d = document.createElement("div"); d.className = "gpin2" + (c.cat === "숙소" ? " stay" : ""); d.style.setProperty("--c", (CAT[c.cat] || ["", "#555"])[1]); d.textContent = (CAT[c.cat] || ["📍"])[0];
       const mk = new AM({ map: vis(c) ? map : null, position: { lat: h.lat, lng: h.lng }, content: d, title: c.name });
       const it = { c, h, mk }; mk.addListener("gmp-click", () => open(it)); items.push(it);
       if (items.length % 8 === 0) apply();
