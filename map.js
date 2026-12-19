@@ -45,6 +45,7 @@ const km = (a, b) => { const R = Math.PI / 180, p = P[a], q = P[b]; const d = Ma
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CITY = { 방콕: "Bangkok", 크라비: "Krabi Thailand", 돈므앙: "Don Mueang Bangkok" };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const settle = m => new Promise(res => { const t = setTimeout(res, 3500); google.maps.event.addListenerOnce(m, "idle", () => { clearTimeout(t); res(); }); });
 let loading = null;
 function loadG(key) {
   if (window.google && google.maps && google.maps.importLibrary) return Promise.resolve();
@@ -124,7 +125,7 @@ window.TripMap = { mount(root) {
     const l = LEGS[i]; active = i; setCap(l); markList(i); setView("");
     await legPath(i); const b = new google.maps.LatLngBounds(); paths[i].forEach(p => b.extend(p)); map.fitBounds(b, { top: 90, bottom: 90, left: 50, right: 50 });
     prog.forEach((pl, j) => pl && pl.setOptions({ strokeWeight: j === i ? 7 : 4, strokeOpacity: j === i ? 1 : .55 }));
-    if (fresh) { setProg(i, 0); await sleep(RM ? 0 : 700); await animate(i, l.m === "fly" ? 2200 : 1500); }
+    if (fresh) { setProg(i, 0); await settle(map); await sleep(RM ? 0 : 250); await animate(i, l.m === "fly" ? 2200 : 1500); }
   }
   async function play(from) {
     token++; const me = token; playing = true; playBtn.textContent = "❚❚ 멈춤";
