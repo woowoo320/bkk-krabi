@@ -196,7 +196,7 @@ window.TripMap = { mount(root) {
       await google.maps.importLibrary("geometry");
       AM = marker.AdvancedMarkerElement; Place = places.Place;
       map = new GMap($("#gmap"), { center: { lat: 20, lng: 112 }, zoom: 4, mapId: "DEMO_MAP_ID", mapTypeControl: false, streetViewControl: false, gestureHandling: "greedy", clickableIcons: true });
-      info = new InfoWindow();
+      info = new InfoWindow({ maxWidth: 270 });
       map.addListener("click", e => {
         if (!e.placeId) return; e.stop();
         const box = document.createElement("div"); box.className = "ginfo"; box.innerHTML = '<div class="gload">구글 정보를 불러오는 중…</div>';

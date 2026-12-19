@@ -46,7 +46,7 @@ window.TripPlaces = { mount(root) {
     const c = it.c, box = document.createElement("div"); box.className = "ginfo";
     const extra = `<div class="muted">${esc(c.cat)} · ${esc(c.price)}${c.when ? " · " + esc(c.when) : ""}</div>`;
     box.innerHTML = `<b>${esc(c.name)}</b>${extra}<div class="gload">구글 정보를 불러오는 중…</div>`;
-    info.setContent(box); info.open({ map, anchor: it.mk }); map.panTo(it.mk.position);
+    info.setContent(box); info.open({ map, anchor: it.mk });
     G.fillInfo(box, Place, it.h.id, extra, `<p>${esc(c.desc || "")}</p>`);
   }
   async function locate() {
@@ -72,7 +72,7 @@ window.TripPlaces = { mount(root) {
       const [{ Map: GMap, InfoWindow }, marker, places] = await Promise.all([google.maps.importLibrary("maps"), google.maps.importLibrary("marker"), google.maps.importLibrary("places")]);
       AM = marker.AdvancedMarkerElement; Place = places.Place;
       map = new GMap($("#pmap"), { center: { lat: 13.74, lng: 100.53 }, zoom: 12, mapId: "DEMO_MAP_ID", mapTypeControl: false, streetViewControl: false, gestureHandling: "greedy" });
-      info = new InfoWindow();
+      info = new InfoWindow({ maxWidth: 270 });
       map.addListener("click", e => { if (!e.placeId) return; e.stop(); const box = document.createElement("div"); box.className = "ginfo"; box.innerHTML = '<div class="gload">구글 정보를 불러오는 중…</div>'; info.setContent(box); info.setPosition(e.latLng); info.open({ map }); G.fillInfo(box, Place, e.placeId); });
       $("#pkey").hidden = true; ready = true; locate();
     } catch (e) { $("#pkey").hidden = false; $("#perr").textContent = e.message || "지도를 열지 못했어요."; }
