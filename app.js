@@ -295,7 +295,7 @@ function trCard(t) {
 // ---------- 화면: 예산 ----------
 function vMoney() {
   const b = budget();
-  const parts = [["결제 완료", b.paid, "#0a6b74"], ["꼭 쓸 돈", b.must, "#3cc4c0"], ["정한 투어 (라일레이·피피·생추어리)", b.fixed + b.dec, "#ffb08a"], ["일정에 넣은 후보", b.picks, "#ff5a3c"]];
+  const parts = [["결제 완료", b.paid, "#0a6b74"], ["꼭 쓸 돈", b.must, "#3cc4c0"], ["정한 일정 (라일레이·입장료·코끼리·무에타이)", b.fixed + b.dec, "#ffb08a"], ["일정에 넣은 후보", b.picks, "#ff5a3c"]];
   const max = Math.max(T.cap * 1.08, b.total * 1.03);
   const pct = v => (v / max * 100).toFixed(2) + "%";
   const left = T.cap - b.total;
@@ -316,7 +316,7 @@ function vMoney() {
   <div class="grid sec">
     <div class="card"><h3>결제 완료</h3><table><tbody>${T.paid.map(x => `<tr><td>${esc(x[0])}</td><td class="n">${won(x[1])}</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td class="n">${won(b.paid)}</td></tr></tfoot></table></div>
     <div class="card"><h3>꼭 쓸 돈</h3><table><tbody>${T.must.map(x => `<tr><td>${esc(x[0])}<br><span class="muted">${esc(x[2])}</span></td><td class="n">${won(x[1])}</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td class="n">${won(b.must)}</td></tr></tfoot></table></div>
-    <div class="card"><h3>정한 투어</h3><table><tbody>
+    <div class="card"><h3>정한 일정 (미예약 포함)</h3><table><tbody>
       ${T.fixedPlans.map(x => `<tr><td>${esc(x[0])}</td><td class="n">${won(x[1])}</td></tr>`).join("")}
       ${T.decisions.map(d => { const o = decChoice(d); return `<tr><td>${esc(d.title)}<br><span class="muted">${o ? esc(o.name) : "미선택 (최저가로 계산)"}</span></td><td class="n">${won(o ? o.cost : Math.min(...d.options.map(x => x.cost)))}</td></tr>`; }).join("")}
       </tbody><tfoot><tr><td>합계</td><td class="n">${won(b.fixed + b.dec)}</td></tr></tfoot></table></div>

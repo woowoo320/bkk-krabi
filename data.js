@@ -1,4 +1,4 @@
-// 여행 데이터 (노션 원본 기준, 2026-12-15). 내용을 바꾸려면 이 파일만 고치면 돼요.
+// 여행 데이터 (노션 원본 기준, 2026-12-21 갱신). 내용을 바꾸려면 이 파일만 고치면 돼요.
 // 비용(cost)은 2인 합계 원화 추정, 1바트 = 40원, 1달러 = 1,450원.
 window.TRIP = {
   start: "2026-12-29",
@@ -8,7 +8,8 @@ window.TRIP = {
   paid: [
     ["항공 4구간 (취소 손실 186,000원 포함)", 1775663],
     ["숙소 4곳", 701145],
-    ["여행자보험 (AXA)", 23510]
+    ["여행자보험 (AXA)", 23510],
+    ["1/3 피피 & 4개 섬 선셋 카타마란 (Klook, 1/2 09:00까지 무료 취소)", 153600]
   ],
   must: [
     ["식비·카페·물", 350000, "환승 중 식비 포함"],
@@ -17,25 +18,24 @@ window.TRIP = {
     ["eSIM 2개 (AIS 8일)", 39920, "미구매"]
   ],
   // 이미 정한 것 (예약 전이라도 예산에 들어감)
-  fixedPlans: [["1/2 라일레이 롱테일 보트 왕복", 16000]],
+  fixedPlans: [["1/2 라일레이 롱테일 보트 왕복", 16000], ["1/3 마야베이 입장료 (현장 현금 1인 400바트)", 32000]],
 
   // 고르면 끝나는 결정 (하나만 선택)
   decisions: [
     {
-      id: "phiphi", title: "1/3 피피섬 투어", day: "d0103", slot: "낮",
-      note: "모두 아오낭 호텔 픽업 · 공원비 2인 800바트 현금 · 24시간 전 무료 취소",
+      id: "elephant", title: "1/4 코끼리 목욕 (Krabi Elephant Shelter · Bathe With Me)", day: "d0104", slot: "오후",
+      note: "13:00 · 1.5시간 · 아오낭 픽업 · 아직 미예약. Klook은 결제 단계 '픽업 장소 이용 불가' 오류라 업체에 메일 문의함",
       options: [
-        { id: "speed", name: "일반 스피드보트", desc: "8:00~16:30 · 기본 코스(마야베이·피레 라군·뱀부섬) · 평점 4.3 (2,590) · 1/3 자리 확인함", cost: 148200, url: "https://www.headout.com/phi-phi-islands-tickets/by-speedboat-phi-phi-island-maya-bay-and-bamboo-island-snorkeling-day-tour-from-krabi-e-35455/" },
-        { id: "cat", name: "선셋 카타마란", desc: "9:00~19:00 · 큰 배라 덜 흔들림 · 뱀부섬 2시간, 포다섬 선셋 · 평점 4.9 (49)", cost: 202000, url: "https://www.klook.com/activity/191956-krabi-phi-phi-4-islands-full-day-sunset-catamaran-tour/" }
+        { id: "klook", name: "Klook", desc: "2인 117,600원 · 24시간 전 무료 취소 · 지금 결제 오류, 업체 답장 후 다시 시도", cost: 117600, url: "https://www.klook.com/ko/" },
+        { id: "pelago", name: "Pelago (대안)", desc: "1인 약 $44 · 2인 약 13만 원", cost: 127600, url: "https://www.pelago.com/" }
       ]
     },
     {
-      id: "giants", title: "1/4 코끼리 생추어리 (Following Giants 크라비)", day: "d0104", slot: "오전",
-      note: "관찰형, 세계동물보호 인증 · 공식 예약 24시간 전 전액 환불 · 1/4 자리 있음 (12/14 확인)",
+      id: "muaythai", title: "12/30 라자담넌 무에타이", day: "d1230", slot: "저녁",
+      note: "17시 입장 · 18~22시경 전통 5라운드 경기 · 좌석 미정, 아직 미예약 · Klook·Pelago 모두 환불 불가",
       options: [
-        { id: "90", name: "90분", desc: "9:15 또는 15:30 · 픽업 없음, 그랩 왕복", cost: 136000, url: "https://www.followinggiants.net/krabi-booking" },
-        { id: "150", name: "2.5시간 + 코끼리 똥 종이 만들기", desc: "14:30~17:00 · 픽업 포함", cost: 196000, url: "https://www.followinggiants.net/krabi-booking" },
-        { id: "half", name: "반나절 + 점심", desc: "8:30~12:30 · 픽업 포함", cost: 220000, url: "https://www.followinggiants.net/krabi-booking" }
+        { id: "club", name: "클럽석", desc: "1인 Pelago 54,300원 / Klook 63,500원", cost: 108600, url: "https://www.pelago.com/" },
+        { id: "ring", name: "링사이드", desc: "1인 Pelago 85,700원 / Klook 98,000원", cost: 171400, url: "https://www.pelago.com/" }
       ]
     }
   ],
@@ -57,9 +57,12 @@ window.TRIP = {
       ["저녁", "크라비 공항 → Frank 체크인 (수단 미정)", "open"] ] },
     { id: "d0102", date: "1/2", dow: "토", place: "아오낭", sleep: "Frank Ao Nang", items: [
       ["낮", "라일레이 (롱테일 1인 편도 100바트, 공유 보트 18시 종료)", "plan"] ] },
-    { id: "d0103", date: "1/3", dow: "일", place: "아오낭", sleep: "Frank Ao Nang", items: [] },
+    { id: "d0103", date: "1/3", dow: "일", place: "아오낭", sleep: "Frank Ao Nang", items: [
+      ["09:00", "Frank 로비 픽업 → 피피 & 4개 섬 선셋 카타마란 (Klook 예약 완료)", "done"],
+      ["낮", "마야베이 입장료 1인 400바트 현장 현금", "plan"],
+      ["19:00", "아오낭 도착 (드롭)", "done"] ] },
     { id: "d0104", date: "1/4", dow: "월", place: "아오낭", sleep: "Frank Ao Nang", items: [
-      ["나머지", "자유 시간 · 피피 예비일", "open"] ] },
+      ["오전", "자유 시간", "open"] ] },
     { id: "d0105", date: "1/5", dow: "화", place: "크라비 → 돈므앙", sleep: "RESET at DMK", items: [
       ["12:00", "Frank 체크아웃 (짐 맡기기)", "done"],
       ["17:00", "Frank → 크라비 공항 (수단 미정)", "open"],
@@ -241,8 +244,8 @@ window.TRIP = {
   ],
 
   todos: [
-    ["now", "t-phiphi", "1/3 피피섬 투어 고르고 예약 (공원비 1인 400바트 현금)"],
-    ["now", "t-giants", "1/4 Following Giants 프로그램 고르고 예약"],
+    ["now", "t-giants2", "1/4 코끼리 목욕 13:00 예약 (업체 메일 답장 확인 → Klook 재시도, 안 되면 Pelago)"],
+    ["now", "t-muay", "12/30 라자담넌 무에타이 좌석 고르고 예약 (환불 불가)"],
     ["now", "t-pickup", "12/30 새벽 공항 → U TOR 이동 예약"],
     ["before", "t-transfer", "남은 공항 이동 예약 (1/1 2건, 1/5 2건, 1/6)"],
     ["before", "t-frank", "Frank에 조식·침대·짐 보관·보증금 문의"],
@@ -262,8 +265,8 @@ window.TRIP = {
   tips: [
     "12/30은 새벽 1~2시에 잠들어 오전을 거의 못 써요. 가벼운 날로 두기.",
     "12/31·1/1은 태국 공휴일이라 작은 가게·카페는 쉬거나 일찍 닫을 수 있어요.",
-    "무에타이(12/31 17시)를 넣으면 밤 11시 반까지 강변으로 돌아오기 빠듯해요.",
-    "섬 투어는 1/2나 1/3에 두고 뒤에 하루를 남겨 두면 날씨 때문에 옮기기 쉬워요.",
+    "무에타이는 12/30(수)로 정했어요. 22시쯤 끝나니 그날 저녁은 경기장 근처에서 먹기.",
+    "피피 투어는 1/2 09:00(현지)까지 무료 취소라, 날씨가 나쁘면 그 전에 정하기.",
     "다이빙 후 18~24시간은 비행 금지. 1/5 19:25 비행이라 다이빙은 1/4 낮까지만.",
     "1월 초는 그믐 무렵이라 야광 플랑크톤이 잘 보이는 편이에요.",
     "국립공원비와 로컬 마사지숍은 현금만 받는 곳이 많아요.",
