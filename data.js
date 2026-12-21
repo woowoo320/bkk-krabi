@@ -176,6 +176,8 @@ window.TRIP = {
     { id: "k-cooking", area: "크라비", cat: "음식·시장", name: "쿠킹 클래스 + 시장 투어", desc: "시장에서 재료 사고 태국 요리, 픽업 포함", price: "2인 약 13만 원", cost: 130000, when: "9시부터 5시간, 48시간 전 무료 취소", url: "https://cookly.me/do/450-full-day-thai-cooking-class-ao-nang-market-tour/in/krabi" },
     { id: "k-townmarket", area: "크라비", cat: "음식·시장", name: "크라비 타운 주말 야시장", desc: "길거리 음식, 공연, 기념품. 썽태우로 약 30분", price: "먹는 값만", cost: 0, when: "주말 저녁 (1/2 토, 1/3 일)" },
     { id: "k-aonangmarket", area: "크라비", cat: "음식·시장", name: "아오낭 해변 야시장", desc: "숙소 근처 먹거리 노점", price: "먹는 값만", cost: 0, when: "매일 저녁" },
+    // 크라비 · 맛집
+    { id: "k-godeng", area: "크라비", cat: "맛집", name: "고뎅 국수", q: "Go Deng Thai Noodles Ao Nang Krabi", desc: "아오낭 현지 국수집. 대표는 소고기 조림 국수+완자, 닭다리 국수·보트누들도 칭찬. 구글 4.6 (501)", price: "저렴한 편 (현장 확인)", cost: 0, when: "매일 15~23시, 아오낭" },
     { id: "k-noppharat", area: "크라비", cat: "휴식", name: "노파랏타라 해변 선셋", desc: "아오낭 옆 한적한 해변, 썰물 땐 모래톱 산책", price: "무료", cost: 0, when: "18:20쯤 해 짐" },
     { id: "k-cafe", area: "크라비", cat: "휴식", name: "아오낭 카페", desc: "바다 보이는 카페나 정글 카페", price: "음료 값", cost: 15000, when: "1/5 오전, 비 오는 날" },
     // 마사지 · 방콕
