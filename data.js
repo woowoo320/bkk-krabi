@@ -178,6 +178,7 @@ window.TRIP = {
     { id: "k-aonangmarket", area: "크라비", cat: "음식·시장", name: "아오낭 해변 야시장", desc: "숙소 근처 먹거리 노점", price: "먹는 값만", cost: 0, when: "매일 저녁" },
     // 크라비 · 맛집
     { id: "k-godeng", area: "크라비", cat: "맛집", name: "고뎅 국수", q: "Go Deng Thai Noodles Ao Nang Krabi", desc: "아오낭 현지 국수집. 대표는 소고기 조림 국수+완자, 닭다리 국수·보트누들도 칭찬. 구글 4.6 (501)", price: "저렴한 편 (현장 확인)", cost: 0, when: "매일 15~23시, 아오낭" },
+    { id: "k-manana", area: "크라비", cat: "맛집", name: "Mañana 멕시칸", q: "Mañana Mexican Food Aonang 1", desc: "아오낭 멕시칸. 새우 타코, 비리아 타코(콘소메), 치미창가, 나초, 패션후르츠 모히토. 구글 4.7 (2,420). 영상에서 '강추 따봉 200개'", price: "멕시칸치고 조금 비싸다는 후기", cost: 0, when: "매일 10~24시, 아오낭" },
     { id: "k-noppharat", area: "크라비", cat: "휴식", name: "노파랏타라 해변 선셋", desc: "아오낭 옆 한적한 해변, 썰물 땐 모래톱 산책", price: "무료", cost: 0, when: "18:20쯤 해 짐" },
     { id: "k-cafe", area: "크라비", cat: "휴식", name: "아오낭 카페", desc: "바다 보이는 카페나 정글 카페", price: "음료 값", cost: 15000, when: "1/5 오전, 비 오는 날" },
     // 마사지 · 방콕
