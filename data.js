@@ -14,24 +14,24 @@ window.TRIP = {
   ],
   must: [
     ["식비·카페·물", 450000, "12/23 확정: 로컬 식당 위주 + 특별한 저녁 1~2번. 1/3 피피 투어 점심·저녁 포함"],
-    ["태국 내 교통", 130000, "공항 6구간 약 7만 (12/30 새벽만 택시, 1/1 지하철+공항철도, 크라비 공항버스 왕복, 돈므앙 그랩, 1/6 그랩+지하철+공항철도) + 시내 약 4만 + 1/6 짐 보관 약 1.6만"],
+    ["태국 내 교통", 140000, "공항 6구간 약 7만 (12/30 새벽만 택시, 1/1 지하철+공항철도, 크라비 공항버스 왕복, 돈므앙 그랩, 1/6 그랩+지하철+공항철도) + 시내 약 5만 + 1/6 짐 보관 약 1.6만"],
     ["의정부 ↔ 인천공항 7200 버스", 54000, "2인 왕복"],
     ["eSIM 2명 (태국 Dtac 10일 + 중국 1일)", 18300, "미구매, 12/21 가격"],
     ["마사지 3곳", 96000, "12/30 SAANTI 발 800바트, 1/5 Nature Garden 오일 700바트, 1/6 Supakorn 타이 600바트, 팁 약 300바트. 이미 일정에 있으니 후보에서 또 넣으면 중복이에요"],
-    ["기념품·출발 전 준비물", 85000, "선크림·방수팩 등 포함"]
+    ["기념품·출발 전 준비물", 80000, "선크림·방수팩 등 포함"]
   ],
   // 이미 정한 것 (예약 전이라도 예산에 들어감)
   fixedPlans: [["1/2 라일레이 롱테일 보트 왕복", 16000], ["1/3 마야베이 입장료 (현장 현금 1인 400바트)", 32000],
-    ["1/5 맹그로브 카약 (와그, 1인 27,812원, 미예약)", 55624], ["12/31 방끄라짜오 배·자전거", 10000]],
+    ["1/5 맹그로브 카약 (와그, 1인 28,861원, 미예약)", 57722], ["12/31 방끄라짜오 배·자전거", 10000]],
 
   // 고르면 끝나는 결정 (하나만 선택)
   decisions: [
     {
       id: "elephant", title: "1/4 코끼리 목욕 (Krabi Elephant Shelter · Bathe With Me)", day: "d0104", slot: "오후",
-      note: "13:00 · 1.5시간 · 아오낭 픽업 · 아직 미예약. Klook은 결제 단계 '픽업 장소 이용 불가' 오류라 업체에 메일 문의함",
+      note: "13:00 · 1.5시간 · 아오낭 픽업 · 아직 미예약. Klook은 결제 단계 '픽업 장소 이용 불가' 오류라 업체에 메일 문의함. KKday는 같은 체험이 2인 103,278원으로 더 싸지만 12/23 기준 1월 날짜가 아직 안 열렸어요",
       options: [
         { id: "klook", name: "Klook", desc: "2인 117,600원 · 24시간 전 무료 취소 · 지금 결제 오류, 업체 답장 후 다시 시도", cost: 117600, url: "https://www.klook.com/ko/" },
-        { id: "pelago", name: "Pelago (대안)", desc: "1인 약 $44 · 2인 약 13만 원", cost: 127600, url: "https://www.pelago.com/" }
+        { id: "pelago", name: "Pelago (대안)", desc: "1인 약 $44 · 2인 약 13만 원 · 이 옵션은 픽업 포함이라고 쓰여 있지 않아 결제 전 확인", cost: 127600, url: "https://www.pelago.com/" }
       ]
     }
   ],
@@ -44,52 +44,54 @@ window.TRIP = {
     { id: "d1230", date: "12/30", dow: "수", place: "방콕", sleep: "U TOR 야오와랏", items: [
       ["00:05", "수완나품(BKK) 도착 → 공항 공식 택시로 U TOR (약 400~575바트)", "done"],
       ["새벽", "U TOR 체크인 (새벽 도착해도 방 유지 확인됨)", "done"],
-      ["09:30", "조식 → 딸랏노이 골목 산책, 홍시앙콩 카페", "plan"],
-      ["12:30", "송왓 로드 점심 (우라이 거위찜)과 편집숍", "plan"],
+      ["09:30", "조식 → 딸랏노이 골목 산책, 홍시앙콩 카페 (10시부터)", "plan"],
+      ["11:45", "송왓 로드 점심 (우라이 거위찜, 13시에 점심 마감)과 편집숍", "plan"],
       ["14:30", "마사지 ① SAANTI 발 60분 (2인 800바트)", "plan"],
       ["16:15", "그랩으로 라자담넌 이동, 간단히 요기", "plan"],
       ["18:00", "라자담넌 무에타이 3등석 (예약 완료, 17시부터 카운터에서 e티켓을 입장권으로 교환)", "done"],
       ["22:15", "빡크롱 딸랏 꽃시장 들러 숙소로", "plan"] ] },
     { id: "d1231", date: "12/31", dow: "목", place: "방콕", sleep: "U TOR 야오와랏", items: [
       ["08:15", "방끄라짜오 자전거 (MRT 클롱떠이 → 선착장 → 배 5분)", "plan"],
-      ["12:30", "점심 → 숙소에서 씻고 낮잠", "plan"],
-      ["17:00", "야오와랏 길거리 음식 저녁 (붐비기 전에)", "plan"],
-      ["21:00", "강변 자리 잡기 (시프라야 선착장·River City 쪽)", "plan"],
-      ["자정", "강변에서 무료 새해 카운트다운", "plan"] ] },
+      ["13:00", "나이몽 호이텃 점심 (목요일은 16시까지) → 숙소에서 씻고 낮잠", "plan"],
+      ["17:00", "야오와랏 저녁: 나이엑 롤 누들, 꾸어이짭 우안 (붐비기 전에)", "plan"],
+      ["20:30", "강변 자리 잡기: 시프라야 선착장·딸랏노이 강변의 무료 자리 (River City 앞은 유료 좌석 구역이 있어요)", "plan"],
+      ["자정", "강변에서 무료 새해 카운트다운 → 걸어서 숙소 (약 18분)", "plan"] ] },
     { id: "d0101", date: "1/1", dow: "금", place: "방콕 → 크라비", sleep: "Frank Ao Nang", items: [
       ["09:30", "조식 → 룸피니 공원 산책 (MRT 실롬)", "plan"],
       ["12:00", "U TOR 체크아웃 (짐 맡기고 점심)", "done"],
       ["14:00", "지하철 + 공항철도로 수완나품 이동", "plan"],
       ["17:50", "FD4400 수완나품 → 크라비 19:15", "done"],
-      ["19:45", "공항버스로 Frank 체크인 (버스가 없으면 택시 카운터 700~1,000바트)", "plan"] ] },
+      ["19:45", "공항버스로 Frank 체크인 (버스가 없으면 택시 카운터 700~1,000바트)", "plan"],
+      ["21:15", "늦은 저녁 고뎅 국수 (23시까지, 숙소에서 걸어서 13분)", "plan"] ] },
     { id: "d0102", date: "1/2", dow: "토", place: "아오낭", sleep: "Frank Ao Nang", items: [
-      ["07:30", "1/3 날씨 확인 (피피 무료 취소는 09:00까지)", "plan"],
-      ["08:00", "롱테일로 라일레이 (1인 편도 100바트)", "plan"],
-      ["08:45", "전망대 + 프린세스 라군 먼저 (간조 11:54, 운동화)", "plan"],
-      ["11:00", "프라낭 동굴 해변, 점심, 수영", "plan"],
-      ["15:30", "아오낭으로 복귀 (공유 보트는 18시 종료)", "plan"],
-      ["17:00", "크라비 타운 주말 야시장 (썽태우, 21시에 출발해 복귀)", "plan"] ] },
+      ["07:15", "1/3 날씨 확인 (피피 무료 취소는 09:00까지)", "plan"],
+      ["07:40", "매표소까지 걸어서 17분 → 08:00 롱테일로 라일레이 (1인 편도 100바트)", "plan"],
+      ["08:40", "프라낭 동굴 해변 먼저 (투어 배가 오기 전이라 한산)", "plan"],
+      ["10:45", "웨스트 라일레이 수영, 점심, 그늘에서 쉬기 (간조 11:54)", "plan"],
+      ["14:00", "전망대 + 프린세스 라군 (물이 다시 차는 시간, 입구는 16:30까지, 운동화)", "plan"],
+      ["16:15", "롱테일로 아오낭 복귀, 씻기 (공유 보트는 18시 종료)", "plan"],
+      ["17:45", "크라비 타운 주말 야시장 (썽태우, 21시에 출발해 복귀)", "plan"] ] },
     { id: "d0103", date: "1/3", dow: "일", place: "아오낭", sleep: "Frank Ao Nang", items: [
       ["09:00", "Frank 로비 픽업 → 피피 & 4개 섬 선셋 카타마란 (Klook 예약 완료)", "done"],
       ["낮", "마야베이 입장료 1인 400바트 현장 현금", "plan"],
       ["19:00", "아오낭 도착 (드롭)", "done"] ] },
     { id: "d0104", date: "1/4", dow: "월", place: "아오낭", sleep: "Frank Ao Nang", items: [
-      ["08:00", "몽키 트레일 → 파이쁠롱 해변 (편도 15~20분, 무료, 먹을 것 들고 가지 않기)", "plan"],
+      ["08:00", "몽키 트레일 → 파이쁠롱 해변 (입구까지 걸어서 26분, 산길 편도 15~20분, 무료, 먹을 것 들고 가지 않기)", "plan"],
       ["11:00", "씻고 이른 점심", "plan"],
-      ["17:30", "노파랏타라 해변 노을 → 랜드마크 야시장 저녁", "plan"] ] },
+      ["17:30", "해변 따라 걸으며 노파랏타라 노을 → 랜드마크 야시장 저녁 (걸어서 약 42분, 올 때는 썽태우)", "plan"] ] },
     { id: "d0105", date: "1/5", dow: "화", place: "크라비 → 돈므앙", sleep: "RESET at DMK", items: [
       ["07:45", "Frank 미리 체크아웃 (짐 맡기기)", "plan"],
       ["08:20", "아오 탈레인 맹그로브 카약 (~13:00, 로비 픽업, 미예약)", "plan"],
-      ["13:15", "점심 (고뎅 국수)", "plan"],
-      ["14:15", "마사지 ② Nature Garden 오일 60분 (2인 700바트)", "plan"],
+      ["13:15", "숙소 근처에서 빠른 점심, 공항에서 먹을 저녁 포장", "plan"],
+      ["14:15", "마사지 ② Nature Garden 오일 60분 (2인 700바트, 차로 9분이라 픽업 부탁 또는 그랩)", "plan"],
       ["16:00", "공항버스로 크라비 공항 (최대 90분)", "plan"],
       ["19:25", "SL813 크라비 → 돈므앙 21:00", "done"],
-      ["밤", "그랩으로 RESET 체크인 → Save One Go 시장 야식", "plan"] ] },
+      ["밤", "그랩으로 RESET 체크인. 힘이 남으면 Save One Go 시장 야식 (차로 16분, 24시까지)", "plan"] ] },
     { id: "d0106", date: "1/6", dow: "수", place: "돈므앙 → 샤먼", sleep: "New East Asia (샤먼)", items: [
       ["08:30", "RESET 체크아웃, 짐 들고 그랩으로 MRT 깜팽펫역", "plan"],
       ["09:15", "역에 짐 보관 → 오또꼬 시장 아침", "plan"],
       ["11:00", "짜뚜짝 식물 시장 (수·목만 열림)", "plan"],
-      ["13:00", "마사지 ③ Supakorn 타이 60분 (2인 600바트)", "plan"],
+      ["13:00", "마사지 ③ Supakorn 타이 60분 (JJ몰 2층, 2인 600바트)", "plan"],
       ["14:15", "JJ몰 기념품 쇼핑", "plan"],
       ["15:15", "MRT + 공항철도로 수완나품 (공항이 바뀌어요)", "plan"],
       ["19:50", "MF870 수완나품 → 샤먼 00:05", "done"] ] },
@@ -144,7 +146,7 @@ window.TRIP = {
       ["B", "공항 미터택시", 6000, "150~200바트"],
       ["C", "RESET 셔틀", 0, "도착 픽업 여부는 호텔 문의 필요"] ] },
     { id: "t6", title: "1/6 RESET → 시내 → 수완나품", note: "공항이 바뀌어요. 추천은 D. 16:30까지 도착 목표", opts: [
-      ["D", "그랩으로 깜팽펫역 + 지하철 + 공항철도", 32000, "약 800바트 (짐 보관 400바트 포함), 낮에 시장·마사지 가능"],
+      ["D", "그랩으로 깜팽펫역 + 지하철 + 공항철도", 36000, "약 900바트 (짐 보관 400바트 포함), 낮에 시장·마사지 가능"],
       ["A", "Grab 직행", 16000, "400~700바트, 45~90분, 가장 편함"],
       ["B", "Grab + 공항 간 무료 셔틀", 4000, "셔틀은 돈므앙 1층 6번 게이트, 항공권·여권 필요"],
       ["C", "호텔 셔틀 + 무료 셔틀", 3600, "호텔 셔틀이 12시까지라 오래 대기"] ] }
@@ -153,7 +155,7 @@ window.TRIP = {
   // 후보 목록. area: 방콕 / 크라비 / 돈므앙, cat: 분류, cost: 2인 원화(0=무료/먹는 값만)
   cands: [
     // 방콕 · 음식·시장·골목
-    { id: "b-yaowarat", area: "방콕", cat: "음식·시장", name: "야오와랏 길거리 음식", desc: "미쉐린 추천 노점: 꾸어이짭 우안 포차나, 나이엑 롤 누들, 게살 볶음밥 푸창픅, 빠텅꼬 사워이(월 휴무)", price: "먹는 값만 (한 그릇 약 2~4천 원)", cost: 0, when: "저녁, 숙소에서 걸어서", url: "https://guide.michelin.com/th/en/article/dining-out/five-incredible-street-food-stalls-in-yaowarat-s-chinatown" },
+    { id: "b-yaowarat", area: "방콕", cat: "음식·시장", name: "야오와랏 길거리 음식", desc: "미쉐린 추천 노점: 꾸어이짭 우안 포차나, 나이엑 롤 누들(매일 7:30~00:30), 게살 볶음밥 푸창픅, 빠텅꼬 사워이(월 휴무)", price: "먹는 값만 (한 그릇 약 2~4천 원)", cost: 0, when: "저녁, 숙소에서 걸어서", url: "https://guide.michelin.com/th/en/article/dining-out/five-incredible-street-food-stalls-in-yaowarat-s-chinatown" },
     { id: "b-talatnoi", area: "방콕", cat: "음식·시장", name: "딸랏노이 골목 산책", desc: "Time Out 2026 '세계에서 가장 멋진 동네' 14위. 낡은 정비소 골목, 벽화, 강변", price: "무료", cost: 0, when: "숙소 바로 옆, 낮" },
     { id: "b-songwat", area: "방콕", cat: "음식·시장", name: "송왓 로드", desc: "오래된 상점가에 카페·편집숍이 섞인 거리", price: "무료", cost: 0, when: "숙소에서 걸어서 약 10분", url: "https://www.timeout.com/bangkok/attractions/your-ultimate-guide-to-song-wat-road" },
     { id: "b-flower", area: "방콕", cat: "음식·시장", name: "빡크롱 딸랏 꽃시장", desc: "방콕 최대 꽃시장, 밤에 더 활기", price: "무료", cost: 0, when: "차로 약 10분 (영업시간 확인)" },
@@ -161,9 +163,9 @@ window.TRIP = {
     { id: "b-ortorkor", area: "방콕", cat: "음식·시장", name: "오또꼬 시장", desc: "가장 깨끗한 고급 신선시장. 망고·두리안 시식, 뒤쪽 식당가. 1/6 오전 후보 (짜뚜짝은 수요일 휴장)", price: "먹는 값만", cost: 0, when: "매일 6~18시, MRT 깜팽펫역", url: "https://www.visitthailandtoday.com/markets-shopping/bangkok/or-tor-kor-market" },
     { id: "b-tuktuk", area: "방콕", cat: "음식·시장", name: "차이나타운 툭툭 음식 투어", desc: "가이드와 툭툭으로 야오와랏·꽃시장, 루프톱 웰컴 음료. 코스에 왓아룬 포함", price: "2인 약 25만 원", cost: 250000, when: "저녁 4시간, 24시간 전 무료 취소", url: "https://www.headout.com/food-tours/bangkok-chinatown-evening-food-tour-by-tuk-tuk-e-50437/" },
     // 방콕 · 맛집 (야오와랏·딸랏노이, 숙소에서 걸어서)
-    { id: "f-naimong", area: "방콕", cat: "맛집", name: "나이몽 호이텃", q: "Nai Mong Hoi Thod Bangkok", desc: "바삭한 굴 오믈렛(호이텃). 미쉐린 빕구르망", price: "먹는 값만", cost: 0, when: "야오와랏, 영업시간 확인" },
+    { id: "f-naimong", area: "방콕", cat: "맛집", name: "나이몽 호이텃", q: "Nai Mong Hoi Thod Bangkok", desc: "바삭한 굴 오믈렛(호이텃). 미쉐린 빕구르망", price: "먹는 값만", cost: 0, when: "야오와랏, 목요일은 10~16시 (12/31 점심)" },
     { id: "f-limlao", area: "방콕", cat: "맛집", name: "림라오응오", q: "Lim Lao Ngow Chinatown Bangkok", desc: "어묵 국수·완탕. 미쉐린 빕구르망", price: "먹는 값만", cost: 0, when: "야오와랏(쌈펭), 영업시간 확인", url: "https://guide.michelin.com/kr/en/bangkok-region/bangkok/restaurant/lim-lao-ngow-china-town" },
-    { id: "f-urai", area: "방콕", cat: "맛집", name: "우라이 거위찜", q: "Urai Braised Goose Song Wat Bangkok", desc: "거위찜·거위 국. 미쉐린 빕구르망. 일찍 다 팔리는 편, 내장은 수·토만", price: "먹는 값만", cost: 0, when: "송왓 로드, 19시까지 (일찍 가기)" },
+    { id: "f-urai", area: "방콕", cat: "맛집", name: "우라이 거위찜", q: "Urai Braised Goose Song Wat Bangkok", desc: "거위찜·거위 국. 미쉐린 빕구르망. 일찍 다 팔리는 편, 내장은 수·토만", price: "먹는 값만", cost: 0, when: "송왓 로드, 10~13시·16~19시" },
     { id: "f-kolun", area: "방콕", cat: "맛집", name: "꼬룬 하이난 국수", q: "Kolun Hainanese noodle Yaowarat", desc: "돼지고기 조림·바삭 돼지·염소 조림 쌀국수. 미쉐린 추천, 1997년부터. 피크 때 줄", price: "먹는 값만", cost: 0, when: "야오와랏, 영업시간 확인" },
     { id: "f-pornlamai", area: "방콕", cat: "맛집", name: "크루아 펀라마이", q: "Krua Porn Lamai Yaowarat", desc: "불맛 랏나(걸쭉한 소스 볶음면) 노점", price: "먹는 값만", cost: 0, when: "야오와랏, 영업시간 확인", url: "https://www.timeout.com/bangkok/restaurants/krua-phornlamai" },
     { id: "f-pedtun", area: "방콕", cat: "맛집", name: "펫뚠 짜오타 (오리·거위 국수)", q: "Ped Tun Jao Tha Talat Noi", desc: "오리·거위 조림 덮밥·국수. 2027 미쉐린 빕구르망 새로 선정. 숙소 바로 옆 딸랏노이", price: "1그릇 약 150바트", cost: 0, when: "월~토 9:30~21시, 일 ~15:30 (2021 기준)" },
@@ -200,8 +202,8 @@ window.TRIP = {
     // 돈므앙
     { id: "n-market", area: "돈므앙", cat: "음식·시장", name: "돈므앙 신시장 (딸랏마이)", desc: "현지 시장, 늦은 저녁까지 길거리 음식", price: "먹는 값만", cost: 0, when: "1/5 밤" },
     { id: "n-songprapa", area: "돈므앙", cat: "음식·시장", name: "쏭쁘라파 로드 식당", q: "Song Prapha Road Don Mueang Bangkok", desc: "공항 옆 태국·이산 음식점들", price: "먹는 값만", cost: 0, when: "1/5 밤" },
-    { id: "f-saveonego", area: "돈므앙", cat: "맛집", name: "Save One Go 시장", q: "Save One Go Market Sai Mai", desc: "저녁 대형 시장, 길거리 음식 100곳 넘게. 숙소에서 걸어서 약 15분(1.2km)", price: "먹는 값만", cost: 0, when: "1/5 밤 (보통 16~23시, 확인)" },
-    { id: "f-ozone", area: "돈므앙", cat: "맛집", name: "Ozone One 야시장", q: "Ozone One Market Don Mueang", desc: "돈므앙 동네 야시장, 노점 100여 곳·라이브 음악. 구글 4.6 (3,372). 숙소에서 거리는 지도로 확인", price: "먹는 값만", cost: 0, when: "매일 17~23시" },
+    { id: "f-saveonego", area: "돈므앙", cat: "맛집", name: "Save One Go 시장", q: "Save One Go Market Sai Mai", desc: "저녁 대형 시장, 길거리 음식 100곳 넘게. 숙소에서 4.6km, 차로 약 16분", price: "먹는 값만", cost: 0, when: "1/5 밤, 16~24시" },
+    { id: "f-ozone", area: "돈므앙", cat: "맛집", name: "Ozone One 야시장", q: "Ozone One Market Don Mueang", desc: "돈므앙 동네 야시장, 노점 100여 곳·라이브 음악. 구글 4.6 (3,372). 숙소에서 3.8km, 차로 약 9분", price: "먹는 값만", cost: 0, when: "매일 17~23시" },
     { id: "f-lairos", area: "돈므앙", cat: "맛집", name: "라이롯", q: "Lai Ros Song Prapha Don Mueang", desc: "쏭쁘라파 로드의 조용한 태국 식당", price: "먹는 값만", cost: 0, when: "1/5 밤, 영업시간 확인" },
     { id: "n-rest", area: "돈므앙", cat: "휴식", name: "숙소에서 쉬기", desc: "1/6 밤 비행 후 샤먼 야간 환승이 있어서 체력 아끼기", price: "무료", cost: 0, when: "1/6 오전" },
     // 크라비 · 섬 투어 (피피 최종 후보는 위 결정 카드)
@@ -216,7 +218,7 @@ window.TRIP = {
     { id: "k-bioswim", area: "크라비", cat: "체험", name: "야광 플랑크톤 수영 + 섬 선셋", desc: "오후 섬 투어, 선셋, 해변 바비큐, 밤바다 수영. 수영 필요", price: "2인 약 11만 원", cost: 110000, when: "약 6시간, 오후~밤", url: "https://aaa.com/tripcanvas/thing-to-do/bio-luminescent-swimming-from-krabi-110534P119" },
     { id: "k-dive", area: "크라비", cat: "체험", name: "체험 다이빙", desc: "자격증 없이 강사와 12m까지 2회. 다이빙 후 18~24시간 비행 금지라 1/4 낮까지만", price: "1인 4,000바트 안팎 (업체 확인)", cost: 320000, when: "하루" },
     { id: "k-climb", area: "크라비", cat: "체험", name: "라일레이 암벽등반 초보", desc: "석회암 절벽을 강사와 밧줄 매고. 장비·픽업 포함", price: "2인 약 17만 원", cost: 170000, when: "4시간", url: "https://www.headout.com/climbing/krabi-railay-beach-rock-climbing-e-58264/" },
-    { id: "k-kayak", area: "크라비", cat: "체험", name: "아오 탈레인 맹그로브 카약", desc: "석회암 절벽과 맹그로브 숲 사이 카약. 픽업 포함. 1/5 오전 일정에 이미 넣었어요", price: "2인 약 5.6만 원 (와그)", cost: 55624, when: "반나절, 8:30 또는 13:30", url: "https://www.waug.com/ko/activities/135777" },
+    { id: "k-kayak", area: "크라비", cat: "체험", name: "아오 탈레인 맹그로브 카약", desc: "석회암 절벽과 맹그로브 숲 사이 카약. 픽업 포함. 1/5 오전 일정에 이미 넣었어요", price: "2인 약 5.8만 원 (와그)", cost: 57722, when: "반나절, 8:30 또는 13:30", url: "https://www.waug.com/ko/activities/135777" },
     { id: "k-emerald", area: "크라비", cat: "체험", name: "에메랄드 풀·온천 정글 투어", desc: "숲속 천연 수영장과 온천 폭포, 현지 점심", price: "약 10만 원 + 공원비 1,200바트", cost: 148000, when: "9:30부터 5~6시간", url: "https://www.aaa.com/tripcanvas/thing-to-do/half-day-jungle-tour-to-emerald-pool-and-krabi-hot-spring-110534P87" },
     { id: "k-viewpoint", area: "크라비", cat: "체험", name: "라일레이 전망대·라군 하이킹", desc: "왕복 1km, 처음 90m는 밧줄 잡고 거의 수직. 운동화 필수, 라군은 밀물 때만 수영", price: "무료", cost: 0, when: "1/2 라일레이 가는 날, 1~2시간", url: "https://www.weseektravel.com/east-railay-viewpoint-princess-lagoon/" },
     { id: "k-phranang", area: "크라비", cat: "체험", name: "프라낭 동굴 해변", desc: "오전 일찍 가면 투어 배가 오기 전이라 한산", price: "무료", cost: 0, when: "1/2 오전" },
@@ -268,7 +270,7 @@ window.TRIP = {
   ],
 
   todos: [
-    ["now", "t-giants2", "1/4 코끼리 목욕 13:00 예약 (업체 메일 답장 확인 → Klook 재시도, 안 되면 Pelago)"],
+    ["now", "t-giants2", "1/4 코끼리 목욕 13:00 예약 (업체 메일 답장 확인 → Klook 재시도. KKday에 1월 날짜가 열리면 그쪽이 약 1.4만 원 싸고, Pelago는 픽업 포함 확인 후)"],
     ["now", "t-kayak", "1/5 맹그로브 카약 예약 (와그, 1/1부터 취소 수수료 100%라 12/31까지)"],
     ["before", "t-nature", "1/5 14:15 Nature Garden 마사지 예약 (WhatsApp, 픽업·샤워 문의)"],
     ["before", "t-kbvbus", "1/1 저녁 공항버스 유무와 1/5 16:00 버스 타는 곳을 Frank에 문의"],
@@ -288,6 +290,7 @@ window.TRIP = {
   ],
   tips: [
     "12/30은 새벽 1~2시에 잠들어서 9시 반에 숙소 근처부터 천천히 시작해요.",
+    "12/31 자정 전후에는 택시가 잘 안 잡혀서 걸어서 다녀오고, 지하철 연장과 도로 통제 공지는 12/30쯤 확인하기.",
     "12/31·1/1은 태국 공휴일이라 작은 가게·카페는 쉬거나 일찍 닫을 수 있어요.",
     "무에타이는 12/30(수)로 정했어요. 경기 전에 간단히 먹고, 22시쯤 끝나면 꽃시장에 들러요.",
     "피피 투어는 1/2 09:00(현지)까지 무료 취소라, 날씨가 나쁘면 그 전에 정하기.",
