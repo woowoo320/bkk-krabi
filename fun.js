@@ -22,7 +22,7 @@ document.body.insertAdjacentHTML("afterbegin", `<div class="intro" id="intro" ro
 document.body.insertAdjacentHTML("beforeend", `
   <div class="prog" id="prog" aria-hidden="true"></div>`);
 $(".hero").insertAdjacentHTML("beforeend", `
-  <div class="ticker" aria-hidden="true"><div class="tk">${Array(2).fill(["방콕 3박", "아오낭 4박", "라일레이 롱테일", "피피섬 스피드보트?", "코끼리 생추어리", "마사지 매일", "망고 찰밥 무제한", "새해 카운트다운", "샤먼 환승", "예산은 360만 원까지"].map(t => `<span>${t}</span>`).join("")).join("")}</div></div>
+  <div class="ticker" aria-hidden="true"><div class="tk">${Array(2).fill(["방콕 3박", "아오낭 4박", "라일레이 롱테일", "피피 선셋 카타마란", "코끼리 생추어리", "마사지 매일", "망고 찰밥 무제한", "새해 카운트다운", "샤먼 환승", "예산은 1인 190만 원까지"].map(t => `<span>${t}</span>`).join("")).join("")}</div></div>
   <button class="partybtn" id="partybtn" aria-pressed="${on}"><span class="pb-dot"></span><span id="pbtext">난리 모드 ${on ? "켜짐" : "꺼짐"}</span></button>
   <div class="tuk" id="tuk" aria-hidden="true">
     <svg viewBox="0 0 160 100" width="160" height="100">

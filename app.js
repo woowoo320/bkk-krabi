@@ -144,7 +144,7 @@ function vHome() {
       <li><a href="#pick">후보 고르기</a>에서 마음에 드는 곳에 각자 ♥ 누르기 (${esc(nm.a)} · ${esc(nm.b)})</li>
       <li>'둘 다 찜'으로 거른 다음, 날짜와 시간대를 골라 일정에 넣기</li>
       <li>위의 피피섬·생추어리, <a href="#pick">공항 이동 6구간</a> 고르기</li>
-      <li><a href="#money">예산</a>에서 상한 360만 원 안인지 확인하고 예약하기</li>
+      <li><a href="#money">예산</a>에서 상한 안인지 확인하고 예약하기</li>
     </ol>
   </div>`;
 }
@@ -295,7 +295,7 @@ function trCard(t) {
 // ---------- 화면: 예산 ----------
 function vMoney() {
   const b = budget();
-  const parts = [["결제 완료", b.paid, "#0a6b74"], ["꼭 쓸 돈", b.must, "#3cc4c0"], ["정한 투어 (라일레이·피피·생추어리)", b.fixed + b.dec, "#ffb08a"], ["일정에 넣은 후보", b.picks, "#ff5a3c"]];
+  const parts = [["결제 완료", b.paid, "#0a6b74"], ["꼭 쓸 돈", b.must, "#3cc4c0"], ["정한 일정 (라일레이·입장료·코끼리·카약·자전거)", b.fixed + b.dec, "#ffb08a"], ["일정에 넣은 후보", b.picks, "#ff5a3c"]];
   const max = Math.max(T.cap * 1.08, b.total * 1.03);
   const pct = v => (v / max * 100).toFixed(2) + "%";
   const left = T.cap - b.total;
@@ -304,19 +304,19 @@ function vMoney() {
   <p class="lead">결제 완료 + 꼭 쓸 돈 + 고른 투어 + 일정에 넣은 후보를 더한 값이에요. 일정에 넣거나 빼면 바로 바뀌어요.</p>
   <div class="row" style="gap:28px;align-items:flex-end">
     <div><span class="muted">예상 총액</span><div class="big">${won(b.total)}</div></div>
-    <div><span class="muted">상한 360만 원까지</span><div class="big" style="color:${left >= 0 ? "var(--sea2)" : "var(--coral2)"}">${left >= 0 ? man(left) + " 남음" : man(-left) + " 초과"}</div></div>
+    <div><span class="muted">상한 ${man(T.cap)}까지</span><div class="big" style="color:${left >= 0 ? "var(--sea2)" : "var(--coral2)"}">${left >= 0 ? man(left) + " 남음" : man(-left) + " 초과"}</div></div>
   </div>
   <div class="bar" role="img" aria-label="예산 막대">
     ${parts.map(p => `<i style="width:${pct(p[1])};background:${p[2]}" title="${esc(p[0])} ${won(p[1])}"></i>`).join("")}
-    <span class="mk" style="left:${pct(T.target)}">목표 330만</span>
-    <span class="mk" style="left:${pct(T.cap)}">상한 360만</span>
+    <span class="mk" style="left:${pct(T.target)}">처음 목표 ${man(T.target).replace(" 원", "")}</span>
+    <span class="mk" style="left:${pct(T.cap)}">상한 ${man(T.cap).replace(" 원", "")}</span>
   </div>
   <div class="legend">${parts.map(p => `<span style="--c:${p[2]}">${esc(p[0])} ${won(p[1])}</span>`).join("")}</div>
   ${b.decOpen ? `<p class="muted">아직 고르지 않은 결정 ${b.decOpen}개는 가장 싼 선택지로 계산했어요.</p>` : ""}
   <div class="grid sec">
     <div class="card"><h3>결제 완료</h3><table><tbody>${T.paid.map(x => `<tr><td>${esc(x[0])}</td><td class="n">${won(x[1])}</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td class="n">${won(b.paid)}</td></tr></tfoot></table></div>
     <div class="card"><h3>꼭 쓸 돈</h3><table><tbody>${T.must.map(x => `<tr><td>${esc(x[0])}<br><span class="muted">${esc(x[2])}</span></td><td class="n">${won(x[1])}</td></tr>`).join("")}</tbody><tfoot><tr><td>합계</td><td class="n">${won(b.must)}</td></tr></tfoot></table></div>
-    <div class="card"><h3>정한 투어</h3><table><tbody>
+    <div class="card"><h3>정한 일정 (미예약 포함)</h3><table><tbody>
       ${T.fixedPlans.map(x => `<tr><td>${esc(x[0])}</td><td class="n">${won(x[1])}</td></tr>`).join("")}
       ${T.decisions.map(d => { const o = decChoice(d); return `<tr><td>${esc(d.title)}<br><span class="muted">${o ? esc(o.name) : "미선택 (최저가로 계산)"}</span></td><td class="n">${won(o ? o.cost : Math.min(...d.options.map(x => x.cost)))}</td></tr>`; }).join("")}
       </tbody><tfoot><tr><td>합계</td><td class="n">${won(b.fixed + b.dec)}</td></tr></tfoot></table></div>

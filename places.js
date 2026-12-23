@@ -1,8 +1,8 @@
 // 먹거리·놀거리 지도: 이동 동선 없이 후보 장소만 구글 지도에 모아 보여줘요.
 // "＋ 장소 추가"로 둘이 찾은 곳을 핀으로 올리면 후보 고르기에도 같이 들어가요.
 {
-const CAT = { "숙소": ["🏨", "#0a6b74"], "음식·시장": ["🍜", "#e8590c"], "카페·갤러리": ["☕", "#8d6e63"], "체험": ["🎡", "#7048e8"], "액티비티": ["🧗", "#d6336c"], "휴식": ["🌿", "#2f9e44"], "섬 투어": ["🏝️", "#1c7ed6"], "코끼리": ["🐘", "#868e96"], "마사지": ["💆", "#c2255c"], "쇼핑": ["🛍️", "#f08c00"], "기타": ["📍", "#495057"] };
-const ADD_CATS = ["음식·시장", "카페·갤러리", "체험", "액티비티", "휴식", "마사지", "쇼핑", "기타"];
+const CAT = { "숙소": ["🏨", "#0a6b74"], "맛집": ["🍲", "#e03131"], "음식·시장": ["🍜", "#e8590c"], "카페·갤러리": ["☕", "#8d6e63"], "체험": ["🎡", "#7048e8"], "액티비티": ["🧗", "#d6336c"], "휴식": ["🌿", "#2f9e44"], "섬 투어": ["🏝️", "#1c7ed6"], "코끼리": ["🐘", "#868e96"], "마사지": ["💆", "#c2255c"], "쇼핑": ["🛍️", "#f08c00"], "기타": ["📍", "#495057"] };
+const ADD_CATS = ["맛집", "음식·시장", "카페·갤러리", "체험", "액티비티", "휴식", "마사지", "쇼핑", "기타"];
 const AREAS = { 방콕: { lat: 13.74, lng: 100.53, z: 12 }, 크라비: { lat: 8.04, lng: 98.85, z: 11 }, 돈므앙: { lat: 13.92, lng: 100.61, z: 13 } };
 const PLN = "trip-gm-places", MEK = "trip-me";
 const ce = c => CAT[c] || CAT["기타"];
@@ -15,7 +15,8 @@ const guessCat = (types = []) => {
   const t = new Set(types), has = (...a) => a.some(x => t.has(x));
   if (has("spa", "massage", "massage_spa", "wellness_center")) return "마사지";
   if (has("cafe", "coffee_shop", "bakery", "art_gallery", "museum", "dessert_shop", "tea_house")) return "카페·갤러리";
-  if (has("restaurant", "food", "meal_takeaway", "bar", "market", "food_court", "thai_restaurant")) return "음식·시장";
+  if (has("market", "food_court")) return "음식·시장";
+  if (has("restaurant", "food", "meal_takeaway", "bar", "thai_restaurant")) return "맛집";
   if (has("shopping_mall", "store", "clothing_store", "department_store")) return "쇼핑";
   if (has("beach", "park", "natural_feature", "national_park", "garden")) return "휴식";
   if (has("gym", "sports_activity_location", "climbing_gym", "hiking_area", "diving_center")) return "액티비티";
