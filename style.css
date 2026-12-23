@@ -445,3 +445,6 @@ html.lock,html.lock body{overflow:hidden}
 /* 이동 지도: 날짜별 동선 */
 .legs li[hidden]{display:none}
 .mapdays{gap:6px;margin-bottom:12px}
+.gdot{position:relative;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #0a6b74;box-shadow:0 1px 4px #0006;transform:translateY(50%);cursor:pointer}
+.gdot .gstop{position:absolute;height:26px;box-sizing:border-box;padding:0 6px;display:grid;place-items:center;margin:3px 0 0 3px;cursor:pointer}
+#mwide[hidden]{display:none}

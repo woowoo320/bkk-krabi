@@ -122,10 +122,12 @@ const DAYS = [...new Set(LEGS.map(l => l.d))];
 const VIEWS = {
   all: ["전체 여정", ["home", "PKX", "BKK", "PHIPHI", "XMN"]],
   thai: ["태국", ["BKK", "DMK", "KBV", "PHIPHI"]],
-  bkk: ["방콕", ["BKK", "UTOR", "DMK", "RESET", "KHAO"]],
+  bkk: ["방콕", ["UTOR", "KHAO", "LUMP", "RIVER", "RESET"]],
   krabi: ["크라비", ["KBV", "AONANG", "RAILAY", "PHIPHI"]]
 };
-const NEAR = 12; // 이만큼 확대하면 전체 화면에서도 가게·관광지 이름표와 짧은 길까지 보여요
+// 비행이 낀 날은 처음에 동네 쪽을 크게 보여 줘요 ("하루 전체"를 누르면 공항까지)
+const FOCUS = { "12/30": ["UTOR", "HSK", "URAI", "SAKET", "THIP", "RAJA", "KHAO"], "1/5": ["AONANG", "BEACH", "NATURE"], "1/6": ["MRTKP", "OTK", "PLANT", "SUPA"] };
+const NEAR = 10; // 이만큼 확대하면 전체 화면에서도 가게·관광지 이름표와 짧은 길까지 보여요
 const KEYN = "trip-gmaps-key", PLN = "trip-gm-places";
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const km = (a, b) => { const R = Math.PI / 180, p = P[a], q = P[b]; const d = Math.sin((q.lat - p.lat) * R / 2) ** 2 + Math.cos(p.lat * R) * Math.cos(q.lat * R) * Math.sin((q.lon - p.lon) * R / 2) ** 2; return 6371 * 2 * Math.asin(Math.sqrt(d)); };
@@ -173,7 +175,7 @@ window.TripMap = { mount(root) {
     <div class="mapcap" id="mapcap" aria-live="polite"><b>전체 여정</b><span>12/29 → 1/7</span></div>
     <div class="mapctl"><button class="btn main" id="mplay">▶ 동선 재생</button>
       <button class="btn ghost" id="mprev" aria-label="이전 구간">‹</button><button class="btn ghost" id="mnext" aria-label="다음 구간">›</button></div>
-    <div class="mapviews">${Object.entries(VIEWS).map(([k, v]) => `<button class="chip" data-mv="${k}" aria-pressed="${k === "all"}">${v[0]}</button>`).join("")}<button class="chip" id="mpins" aria-pressed="false">후보 핀</button></div>
+    <div class="mapviews">${Object.entries(VIEWS).map(([k, v]) => `<button class="chip" data-mv="${k}" aria-pressed="${k === "all"}">${v[0]}</button>`).join("")}<button class="chip" id="mpins" aria-pressed="false">후보 핀</button><button class="chip" id="mwide" aria-pressed="false" hidden>하루 전체</button></div>
   </div>
   <div class="legend" style="margin-block:12px 22px">${["fly", "car", "rail", "walk", "boat"].map(m => `<span style="--c:${MODE[m][1]}">${MODE[m][0]}${m === "car" ? "·버스" : ""}</span>`).join("")}<span class="muted">핀을 누르면 구글에 등록된 영업시간·평점·사진이 떠요 · 지하철과 배는 대략의 경로예요</span></div>
   <ol class="legs" id="mlegs">${LEGS.map(l => `<li data-d="${l.d}"><button data-leg="${l.i}"><span class="ld">${l.d}</span><span class="lm" style="--c:${MODE[l.m][1]}">${MODE[l.m][0]}</span><span class="lt"><b>${esc(P[l.a].n)} → ${esc(P[l.b].n)}</b><br><span class="muted">${esc(l.t)} · 약 ${dist(l)}</span></span></button></li>`).join("")}</ol>`;
@@ -181,7 +183,7 @@ window.TripMap = { mount(root) {
   const $ = s => root.querySelector(s);
   const cap = $("#mapcap"), playBtn = $("#mplay"), keyBox = $("#gkey"), errEl = $("#gerr");
   let map, AM, PinEl, Place, info, ready = false, active = -1, playing = false, token = 0;
-  let day = "", prog = [], paths = LEGS.map(() => null), veh = null, stopMk = {}, candMk = [], pinsOn = false;
+  let day = "", wide = false, prog = [], paths = LEGS.map(() => null), veh = null, stopMk = {}, candMk = [], pinsOn = false;
 
   const setCap = l => { cap.innerHTML = l ? `<b>${esc(l.d)} · ${esc(P[l.a].n)} → ${esc(P[l.b].n)}</b><span>${MODE[l.m][0]} · ${esc(l.t)}</span>` : `<b>전체 여정</b><span>12/29 → 1/7 · ${LEGS.length}구간</span>`; };
   // 지금 보고 있는 구간들: 날짜를 골랐으면 그날만, 아니면 전부
@@ -223,8 +225,32 @@ window.TripMap = { mount(root) {
     Object.keys(stopMk).forEach(k => {
       const on = day ? order.includes(k) : P[k].h || near, mk = stopMk[k], want = on ? map : null;
       const txt = (day ? order.indexOf(k) + 1 + ". " : "") + P[k].n;
-      if (mk.content.textContent !== txt) mk.content.textContent = txt;
+      const lb = mk.content.firstChild;
+      if (lb.textContent !== txt) { lb.textContent = txt; lb.style.width = ""; }
       if (mk.map !== want) mk.map = want;
+    });
+    place(day ? order : Object.keys(stopMk).filter(k => P[k].h || near));
+  }
+  // 이름표가 서로 가리지 않게 점의 위·오른쪽·왼쪽·아래 중 빈 자리에 놓아요. 전체 화면에서 자리가 없으면 점만 남겨요.
+  function place(keys) {
+    const pr = map.getProjection(); if (!pr) return;
+    const sc = 2 ** map.getZoom(), put = [], H = 26;
+    const pt = keys.map(k => { const q = pr.fromLatLngToPoint(new google.maps.LatLng(LL(k))); return { k, x: q.x * sc, y: q.y * sc }; });
+    pt.forEach(({ k, x, y }) => {
+      const lb = stopMk[k].content.firstChild, w = lb.textContent.length * 11 + 22;
+      const tries = [];
+      for (const up of [0, 1, 2]) { const d = up * (H + 2); tries.push([-w / 2, -H - 9 - d], [10, -H / 2 - d], [-w - 10, -H / 2 - d], [-w / 2, 9 + d], [10, -H / 2 + d], [-w - 10, -H / 2 + d]); }
+      let best = null, low = Infinity;
+      for (const [dx, dy] of tries) {
+        const b = [x + dx, y + dy, x + dx + w, y + dy + H];
+        let over = 0;
+        put.forEach(o => { const ox = Math.min(b[2], o[2]) - Math.max(b[0], o[0]), oy = Math.min(b[3], o[3]) - Math.max(b[1], o[1]); if (ox > 0 && oy > 0) over += ox * oy; });
+        if (day) pt.forEach(o => { if (o.k !== k && o.x > b[0] - 4 && o.x < b[2] + 4 && o.y > b[1] - 4 && o.y < b[3] + 4) over += 60; });
+        if (over < low) { low = over; best = { dx, dy, b }; if (!over) break; }
+      }
+      const show = day || low < 1;
+      lb.style.visibility = show ? "" : "hidden"; lb.style.width = w + "px"; lb.style.left = best.dx + "px"; lb.style.top = best.dy + "px";
+      if (show) put.push(best.b);
     });
   }
   async function nearLegs() { if (day || playing || !ready || map.getZoom() < NEAR) return; const my = token; await ensure(scope()); if (my === token && !day && !playing) showAll(); }
@@ -252,11 +278,12 @@ window.TripMap = { mount(root) {
   const showAll = () => { const ids = scope(); prog.forEach((pl, j) => { if (!pl) return; setProg(j, ids.includes(j) ? 1 : 0); pl.setOptions({ strokeWeight: day ? 5 : 4, strokeOpacity: .95 }); }); };
   function rest() {
     active = -1; markList(-1); showAll(); labels();
-    if (day) { setDayCap(); setView(""); const b = new google.maps.LatLngBounds(); scope().forEach(i => [LEGS[i].a, LEGS[i].b].forEach(k => b.extend(LL(k)))); fit(b); }
+    if (day) { setDayCap(); setView(""); fitKeys(FOCUS[day] && !wide ? FOCUS[day] : scope().flatMap(i => [LEGS[i].a, LEGS[i].b])); }
     else { setCap(null); setView("all"); fitKeys(VIEWS.all[1]); }
   }
+  const setWide = v => { wide = v; $("#mwide").setAttribute("aria-pressed", v); };
   async function setDay(d) {
-    stop(); day = d; active = -1; const my = token;
+    stop(); day = d; active = -1; setWide(false); $("#mwide").hidden = !FOCUS[d]; const my = token;
     root.querySelectorAll("[data-day]").forEach(b => b.setAttribute("aria-pressed", b.dataset.day === d));
     root.querySelectorAll("#mlegs li").forEach(li => li.hidden = !!d && li.dataset.d !== d);
     if (!ready) return;
@@ -274,6 +301,7 @@ window.TripMap = { mount(root) {
   playBtn.onclick = () => { if (!ready) return; const ids = scope(); if (playing) { stop(); showAll(); } else play(ids.includes(active) && active !== ids[ids.length - 1] ? active : ids[0]); };
   $("#mnext").onclick = () => move(1);
   $("#mprev").onclick = () => move(-1);
+  $("#mwide").onclick = () => { if (!ready) return; stop(); setWide(!wide); rest(); };
   $("#mdays").onclick = e => { const b = e.target.closest("[data-day]"); if (b) setDay(b.dataset.day); };
   $("#mlegs").addEventListener("click", e => { const b = e.target.closest("[data-leg]"); if (!b || !ready) return; stop(); showAll(); showLeg(+b.dataset.leg, true); $("#gmap").scrollIntoView({ block: "nearest", behavior: RM ? "auto" : "smooth" }); });
   root.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { if (!ready) return; if (day) setDay(""); stop(); active = -1; showAll(); setCap(null); markList(-1); setView(b.dataset.mv); cap.querySelector("b").textContent = VIEWS[b.dataset.mv][0]; fitKeys(VIEWS[b.dataset.mv][1]); });
@@ -325,14 +353,14 @@ window.TripMap = { mount(root) {
         const box = document.createElement("div"); box.className = "ginfo"; box.innerHTML = '<div class="gload">구글 정보를 불러오는 중…</div>';
         info.setContent(box); info.setPosition(e.latLng); info.open({ map }); fillInfo(box, Place, e.placeId);
       });
-      Object.keys(P).forEach(k => { if (!LEGS.some(l => l.a === k || l.b === k)) return; const d = document.createElement("div"); d.className = "gstop"; d.textContent = P[k].n; stopMk[k] = new AM({ map: P[k].h ? map : null, position: LL(k), content: d, zIndex: P[k].h ? 11 : 10 }); stopMk[k].addListener("gmp-click", async () => {
+      Object.keys(P).forEach(k => { if (!LEGS.some(l => l.a === k || l.b === k)) return; const d = document.createElement("div"); d.className = "gdot"; d.innerHTML = `<span class="gstop">${esc(P[k].n)}</span>`; stopMk[k] = new AM({ map: P[k].h ? map : null, position: LL(k), content: d, zIndex: P[k].h ? 11 : 10 }); stopMk[k].addListener("gmp-click", async () => {
         const box = document.createElement("div"); box.className = "ginfo"; box.innerHTML = `<b>${esc(P[k].n)}</b><div class="gload">구글 정보를 불러오는 중…</div>`;
         info.setContent(box); info.open({ map, anchor: stopMk[k] });
         try { const { places } = await Place.searchByText({ textQuery: P[k].q || P[k].n, locationBias: LL(k), fields: ["id"], maxResultCount: 1 }); if (places[0]) fillInfo(box, Place, places[0].id); else box.querySelector(".gload").textContent = "구글 정보를 찾지 못했어요."; } catch (e) { box.querySelector(".gload").textContent = "구글 정보를 가져오지 못했어요."; }
       }); });
       keyBox.hidden = true;
       await settle(map); fitKeys(VIEWS.all[1]);
-      await ensure(LEGS.map(l => l.i).filter(major)); ready = true; map.addListener("zoom_changed", () => { labels(); nearLegs(); });
+      await ensure(LEGS.map(l => l.i).filter(major)); ready = true; map.addListener("idle", () => { labels(); nearLegs(); });
       if (day) setDay(day); else rest();
     } catch (e) { ready = false; keyBox.hidden = false; errEl.textContent = e.message || "지도를 열지 못했어요."; loading = null; }
   }
