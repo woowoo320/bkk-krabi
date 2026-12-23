@@ -1,47 +1,137 @@
 // 이동 동선 지도: 진짜 구글 지도 (Maps JavaScript API). 키는 이 브라우저에만 저장돼요.
 {
+// h: 1 은 여러 날짜에 걸치는 큰 지점(공항·숙소·섬). 전체 화면에서는 이것만 이름표가 보여요.
 const P = {
-  home: { n: "집 (의정부)", lat: 37.738, lon: 127.034 },
-  ICN: { q: "Incheon International Airport", n: "인천공항", lat: 37.4602, lon: 126.4407 },
-  PKX: { q: "Beijing Daxing International Airport", n: "베이징 다싱", lat: 39.509, lon: 116.411 },
-  BKK: { q: "Suvarnabhumi Airport", n: "수완나품(BKK)", lat: 13.69, lon: 100.75 },
-  UTOR: { q: "U TOR Yaowarat Bangkok", n: "U TOR 야오와랏", lat: 13.7326, lon: 100.5135 },
-  DMK: { q: "Don Mueang International Airport", n: "돈므앙(DMK)", lat: 13.9126, lon: 100.6068 },
-  RESET: { q: "RESET at DMK Don Mueang", n: "RESET at DMK", lat: 13.935, lon: 100.64, approx: true },
-  KBV: { q: "Krabi International Airport", n: "크라비 공항", lat: 8.0992, lon: 98.9862 },
-  AONANG: { q: "Frank Hotel Ao Nang Krabi", n: "Frank 아오낭", lat: 8.0326, lon: 98.8238 },
-  RAILAY: { q: "Railay Beach Krabi", n: "라일레이", lat: 8.0115, lon: 98.837 },
-  PHIPHI: { q: "Phi Phi Islands", n: "피피섬", lat: 7.7407, lon: 98.7784 },
-  XMN: { q: "Xiamen Gaoqi International Airport", n: "샤먼 가오치", lat: 24.544, lon: 118.128 }
+  home: { n: "집 (의정부)", lat: 37.738, lon: 127.034, h: 1 },
+  ICN: { q: "Incheon International Airport", n: "인천공항", lat: 37.4602, lon: 126.4407, h: 1 },
+  PKX: { q: "Beijing Daxing International Airport", n: "베이징 다싱", lat: 39.509, lon: 116.411, h: 1 },
+  BKK: { q: "Suvarnabhumi Airport", n: "수완나품(BKK)", lat: 13.69, lon: 100.75, h: 1 },
+  UTOR: { q: "U TOR Yaowarat Bangkok", n: "U TOR 야오와랏", lat: 13.73921, lon: 100.51369, h: 1 },
+  DMK: { q: "Don Mueang International Airport", n: "돈므앙(DMK)", lat: 13.9126, lon: 100.6068, h: 1 },
+  RESET: { q: "RESET at DMK Don Mueang", n: "RESET at DMK", lat: 13.92579, lon: 100.59859, h: 1 },
+  KBV: { q: "Krabi International Airport", n: "크라비 공항", lat: 8.09928, lon: 98.98319, h: 1 },
+  AONANG: { q: "Frank Ao Nang Krabi Resort", n: "Frank 아오낭", lat: 8.03204, lon: 98.83041, h: 1 },
+  RAILAY: { q: "Railay Beach West", n: "웨스트 라일레이", lat: 8.01321, lon: 98.83709, h: 1 },
+  PHIPHI: { q: "Phi Phi Islands", n: "피피섬", lat: 7.7407, lon: 98.7784, h: 1 },
+  XMN: { q: "Xiamen Gaoqi International Airport", n: "샤먼 가오치", lat: 24.544, lon: 118.128, h: 1 },
+  // 방콕
+  HSK: { q: "Hong Sieng Kong Bangkok", n: "홍시앙콩 카페", lat: 13.7348, lon: 100.51159 },
+  URAI: { q: "Urai Braised Goose Song Wat Bangkok", n: "우라이 거위찜", lat: 13.73822, lon: 100.50758 },
+  SAKET: { q: "Wat Saket Golden Mount Bangkok", n: "왓 사켓", lat: 13.75277, lon: 100.50667 },
+  THIP: { q: "Thipsamai Pad Thai Pratu Phi Maha Chai", n: "팁싸마이 팟타이", lat: 13.7528, lon: 100.50482 },
+  RAJA: { q: "Rajadamnern Boxing Stadium", n: "라자담넌 무에타이", lat: 13.76099, lon: 100.50879 },
+  KHAO: { q: "Khaosan Road Bangkok", n: "카오산 로드", lat: 13.7589, lon: 100.49724 },
+  SAANTI: { q: "SAANTI Thai massage Songwat", n: "SAANTI 마사지", lat: 13.73807, lon: 100.50802 },
+  NAIMONG: { q: "Nai Mong Hoi Thod Bangkok", n: "나이몽 호이텃", lat: 13.7422, lon: 100.51074 },
+  CAFE: { q: "Mother Roaster Talat Noi", n: "딸랏노이 카페", lat: 13.73299, lon: 100.51232 },
+  NAIEK: { q: "Nai Ek Roll Noodle Yaowarat", n: "야오와랏 저녁", lat: 13.74011, lon: 100.50994 },
+  RIVER: { q: "Si Phraya Pier Bangkok", n: "새해맞이 강변", lat: 13.7284, lon: 100.51334 },
+  LUMP: { q: "Lumphini Park Bangkok", n: "룸피니 공원", lat: 13.73143, lon: 100.5417 },
+  MRTKP: { q: "MRT Kamphaeng Phet Station", n: "깜팽펫역 짐 보관", lat: 13.79806, lon: 100.54759 },
+  OTK: { q: "Or Tor Kor Market", n: "오또꼬 시장", lat: 13.79713, lon: 100.54753 },
+  PLANT: { q: "Chatuchak Plant Market", n: "짜뚜짝 식물 시장", lat: 13.80091, lon: 100.5504 },
+  SUPA: { q: "Supakorn and Body Thai Massage Chatuchak", n: "Supakorn 마사지·JJ몰", lat: 13.80166, lon: 100.54864 },
+  // 크라비
+  GODENG: { q: "Go Deng Thai Noodles Ao Nang", n: "고뎅 국수", lat: 8.0365, lon: 98.83342 },
+  PIER: { q: "Ao Nang Longtail Boat Service", n: "롱테일 매표소", lat: 8.03113, lon: 98.82224 },
+  PHRANANG: { q: "Phra Nang Cave Beach", n: "프라낭 해변", lat: 8.00593, lon: 98.83748 },
+  VIEW: { q: "East Railay Viewpoint", n: "전망대·라군", lat: 8.00686, lon: 98.84154 },
+  TOWN: { q: "Krabi Town Night Market", n: "크라비 타운 야시장", lat: 8.06414, lon: 98.91627 },
+  MONKEY: { q: "Monkey Trail Ao Nang", n: "몽키 트레일", lat: 8.02488, lon: 98.82786 },
+  PLONG: { q: "Pai Plong Beach Ao Nang", n: "파이쁠롱 해변", lat: 8.02368, lon: 98.82869 },
+  ELE: { q: "Krabi Elephant Shelter", n: "코끼리 보호소", lat: 8.05865, lon: 98.79295 },
+  NOPPA: { q: "Nopparat Thara Beach", n: "노파랏타라 노을", lat: 8.0405, lon: 98.8095 },
+  LANDMARK: { q: "Ao Nang Landmark Night Market", n: "랜드마크 야시장", lat: 8.04257, lon: 98.8115 },
+  BEACH: { q: "Ao Nang Beach", n: "아오낭 해변·브런치", lat: 8.02921, lon: 98.82404 },
+  NATURE: { q: "Nature Garden Massage Ao Nang", n: "Nature Garden 마사지", lat: 8.05692, lon: 98.84203 },
+  XHOTEL: { q: "New East Asia Hotel Xiamen Gaoqi Airport", n: "샤먼 호텔", lat: 24.52763, lon: 118.12868 }
 };
+// 지하철·공항철도 선로 모양 (역 위치), 라일레이 배가 곶을 돌아가는 지점
+const ARL = [[13.751, 100.5612], [13.7428, 100.6003], [13.7379, 100.6453], [13.7328, 100.6915], [13.7276, 100.7486], [13.6981, 100.7522]];
+const MRT_S = [[13.7375, 100.5171], [13.7325, 100.5293], [13.7293, 100.5366]];
+const MRT_BKK = [...MRT_S, [13.7257, 100.5457], [13.7231, 100.5601], [13.7385, 100.5614], [13.7487, 100.5633], ...ARL];
+const MRT_KP = [[13.7978, 100.55], [13.7982, 100.5512], [13.8029, 100.5538], [13.8137, 100.56], [13.8063, 100.5733], [13.7787, 100.5737], [13.7578, 100.565], [13.7487, 100.5633], ...ARL];
+const SEA = [[8.027, 98.8175], [8.016, 98.8255]];
 const LEGS = [
-  ["12/29", "home", "ICN", "bus", "7200 공항버스, 10:00쯤 출발"],
+  ["12/29", "home", "ICN", "bus", "10:00쯤 7200 공항버스"],
   ["12/29", "ICN", "PKX", "fly", "15:40 인천 출발"],
   ["12/30", "PKX", "BKK", "fly", "00:05 방콕 도착"],
-  ["12/30", "BKK", "UTOR", "car", "새벽 차량 (수단 미정)"],
-  ["1/1", "UTOR", "BKK", "car", "14:00쯤 공항으로"],
+  ["12/30", "BKK", "UTOR", "car", "새벽 공항 택시, 체크인하고 자기"],
+  ["12/30", "UTOR", "HSK", "walk", "09:30 딸랏노이 골목 산책, 10시부터 카페"],
+  ["12/30", "HSK", "URAI", "walk", "11:45 송왓 로드 점심"],
+  ["12/30", "URAI", "SAKET", "car", "14:40 그랩, 15:00 황금탑 전망"],
+  ["12/30", "SAKET", "THIP", "walk", "16:30 이른 저녁"],
+  ["12/30", "THIP", "RAJA", "walk", "17:30 티켓 교환, 18:00 경기"],
+  ["12/30", "RAJA", "KHAO", "walk", "22:20 카오산·람부뜨리 (그랩도 가능)"],
+  ["12/30", "KHAO", "UTOR", "car", "자정쯤 그랩으로 숙소"],
+  ["12/31", "UTOR", "SAANTI", "walk", "조식 뒤 10:30 발 마사지"],
+  ["12/31", "SAANTI", "NAIMONG", "walk", "12:00 굴 오믈렛 점심"],
+  ["12/31", "NAIMONG", "UTOR", "walk", "13:00 숙소에서 쉬기"],
+  ["12/31", "UTOR", "CAFE", "walk", "15:00 딸랏노이 카페 (가게는 그날 골라요)"],
+  ["12/31", "CAFE", "NAIEK", "walk", "17:00 야오와랏 길거리 음식"],
+  ["12/31", "NAIEK", "RIVER", "walk", "20:30 강변 자리 잡고 새해 카운트다운"],
+  ["12/31", "RIVER", "UTOR", "walk", "자정 지나 걸어서 숙소"],
+  ["1/1", "UTOR", "LUMP", "rail", "09:30 룸피니 공원 산책", MRT_S],
+  ["1/1", "LUMP", "UTOR", "rail", "12:00 체크아웃, 점심", [...MRT_S].reverse()],
+  ["1/1", "UTOR", "BKK", "rail", "14:00 지하철 + 공항철도", MRT_BKK],
   ["1/1", "BKK", "KBV", "fly", "FD4400 17:50 → 19:15"],
-  ["1/1", "KBV", "AONANG", "car", "공항 → 숙소 (수단 미정)"],
-  ["1/2", "AONANG", "RAILAY", "boat", "롱테일 보트 왕복, 1인 편도 100바트"],
-  ["1/3", "AONANG", "PHIPHI", "boat", "피피섬 투어 왕복"],
-  ["1/5", "AONANG", "KBV", "car", "17:00쯤 공항으로"],
+  ["1/1", "KBV", "AONANG", "bus", "19:45 공항버스, 없으면 택시"],
+  ["1/1", "AONANG", "GODENG", "walk", "21:15 늦은 저녁"],
+  ["1/1", "GODENG", "AONANG", "walk", "숙소로"],
+  ["1/2", "AONANG", "PIER", "walk", "07:40 배 타러 가기"],
+  ["1/2", "PIER", "RAILAY", "boat", "08:00 롱테일, 1인 편도 100바트", SEA],
+  ["1/2", "RAILAY", "PHRANANG", "walk", "08:40 한산한 오전에 먼저"],
+  ["1/2", "PHRANANG", "RAILAY", "walk", "10:45 수영, 점심, 쉬기"],
+  ["1/2", "RAILAY", "VIEW", "walk", "14:00 전망대 + 프린세스 라군"],
+  ["1/2", "VIEW", "RAILAY", "walk", "배 타러 돌아가기"],
+  ["1/2", "RAILAY", "PIER", "boat", "16:15 아오낭으로", [...SEA].reverse()],
+  ["1/2", "PIER", "AONANG", "walk", "씻고 쉬기"],
+  ["1/2", "AONANG", "TOWN", "car", "17:45 썽태우로 주말 야시장"],
+  ["1/2", "TOWN", "AONANG", "car", "21:00 썽태우로 숙소"],
+  ["1/3", "AONANG", "PHIPHI", "boat", "09:00 로비 픽업, 피피 & 4개 섬 카타마란", [[8.0311, 98.8222]]],
+  ["1/3", "PHIPHI", "AONANG", "boat", "19:00 아오낭 도착", [[8.0311, 98.8222]]],
+  ["1/4", "AONANG", "MONKEY", "walk", "08:00 몽키 트레일 입구로"],
+  ["1/4", "MONKEY", "PLONG", "walk", "산길 넘어 해변 수영"],
+  ["1/4", "PLONG", "AONANG", "walk", "11:00 씻고 이른 점심"],
+  ["1/4", "AONANG", "ELE", "car", "13:00 코끼리 목욕, 업체 픽업"],
+  ["1/4", "ELE", "AONANG", "car", "업체 차로 숙소"],
+  ["1/4", "AONANG", "NOPPA", "walk", "17:30 해변 따라 걸으며 노을"],
+  ["1/4", "NOPPA", "LANDMARK", "walk", "야시장 저녁"],
+  ["1/4", "LANDMARK", "AONANG", "car", "썽태우로 숙소"],
+  ["1/5", "AONANG", "BEACH", "walk", "08:30 해변 산책, 10:00 브런치"],
+  ["1/5", "BEACH", "AONANG", "walk", "11:30 체크아웃, 짐 맡기기"],
+  ["1/5", "AONANG", "NATURE", "car", "14:15 오일 마사지"],
+  ["1/5", "NATURE", "AONANG", "car", "짐 찾기"],
+  ["1/5", "AONANG", "KBV", "bus", "16:00 공항버스, 최대 90분"],
   ["1/5", "KBV", "DMK", "fly", "SL813 19:25 → 21:00"],
-  ["1/5", "DMK", "RESET", "car", "약 7km, 늦은 체크인"],
-  ["1/6", "RESET", "BKK", "car", "공항이 바뀌어요, 14:00쯤 출발"],
+  ["1/5", "DMK", "RESET", "car", "그랩, 늦은 체크인"],
+  ["1/6", "RESET", "MRTKP", "car", "08:30 그랩, 역에 짐 보관"],
+  ["1/6", "MRTKP", "OTK", "walk", "09:15 시장 아침, 망고"],
+  ["1/6", "OTK", "PLANT", "walk", "11:00 식물 시장 (수·목만)"],
+  ["1/6", "PLANT", "SUPA", "walk", "13:00 타이 마사지, 기념품 쇼핑"],
+  ["1/6", "SUPA", "MRTKP", "walk", "15:15 짐 찾기"],
+  ["1/6", "MRTKP", "BKK", "rail", "지하철 + 공항철도, 공항이 바뀌어요", MRT_KP],
   ["1/6", "BKK", "XMN", "fly", "MF870 19:50 → 00:05"],
+  ["1/7", "XMN", "XHOTEL", "car", "00:05 도착, 호텔 무료 픽업"],
+  ["1/7", "XHOTEL", "XMN", "car", "06:00 호텔 무료 샌딩"],
   ["1/7", "XMN", "ICN", "fly", "MF871 08:35 → 12:20"],
   ["1/7", "ICN", "home", "bus", "13:30쯤 7200 버스, 16:00쯤 집"]
-].map(([d, a, b, m, t], i) => ({ i, d, a, b, m, t }));
-const MODE = { fly: ["비행", "#ff5a3c"], car: ["차량", "#3cc4c0"], bus: ["버스", "#3cc4c0"], boat: ["보트", "#ffc03a"] };
+].map(([d, a, b, m, t, via], i) => ({ i, d, a, b, m, t, via }));
+const MODE = { fly: ["비행", "#ff5a3c"], car: ["차량", "#3cc4c0"], bus: ["버스", "#3cc4c0"], rail: ["지하철", "#2f6fed"], walk: ["도보", "#8a5cf0"], boat: ["보트", "#ffc03a"] };
+const DAYS = [...new Set(LEGS.map(l => l.d))];
 const VIEWS = {
   all: ["전체 여정", ["home", "PKX", "BKK", "PHIPHI", "XMN"]],
   thai: ["태국", ["BKK", "DMK", "KBV", "PHIPHI"]],
-  bkk: ["방콕", ["BKK", "UTOR", "DMK", "RESET"]],
+  bkk: ["방콕", ["UTOR", "KHAO", "LUMP", "RIVER", "RESET"]],
   krabi: ["크라비", ["KBV", "AONANG", "RAILAY", "PHIPHI"]]
 };
+// 비행이 낀 날은 처음에 동네 쪽을 크게 보여 줘요 ("하루 전체"를 누르면 공항까지)
+const FOCUS = { "12/30": ["UTOR", "HSK", "URAI", "SAKET", "THIP", "RAJA", "KHAO"], "1/5": ["AONANG", "BEACH", "NATURE"], "1/6": ["MRTKP", "OTK", "PLANT", "SUPA"] };
+const NEAR = 10; // 이만큼 확대하면 전체 화면에서도 가게·관광지 이름표와 짧은 길까지 보여요
 const KEYN = "trip-gmaps-key", PLN = "trip-gm-places";
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const km = (a, b) => { const R = Math.PI / 180, p = P[a], q = P[b]; const d = Math.sin((q.lat - p.lat) * R / 2) ** 2 + Math.cos(p.lat * R) * Math.cos(q.lat * R) * Math.sin((q.lon - p.lon) * R / 2) ** 2; return 6371 * 2 * Math.asin(Math.sqrt(d)); };
+const dist = l => { const k = km(l.a, l.b); return k < 1 ? Math.max(50, Math.round(k * 20) * 50) + "m" : k < 10 ? k.toFixed(1) + "km" : Math.round(k).toLocaleString("ko-KR") + "km"; };
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CITY = { 방콕: "Bangkok", 크라비: "Krabi Thailand", 돈므앙: "Don Mueang Bangkok" };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -77,38 +167,46 @@ window.TripMap = { mount(root) {
   const total = LEGS.reduce((a, l) => a + km(l.a, l.b), 0), flights = LEGS.filter(l => l.m === "fly").length;
   root.innerHTML = `
   <h2>이동 동선</h2>
-  <p class="lead">총 ${LEGS.length}구간 · 비행 ${flights}번 · 직선거리로 약 ${Math.round(total).toLocaleString("ko-KR")}km. 구글 지도 위에서 재생을 누르면 날짜 순서대로 따라가요.</p>
+  <p class="lead">정한 일정 전체 ${LEGS.length}구간 · 비행 ${flights}번 · 직선거리로 약 ${Math.round(total).toLocaleString("ko-KR")}km. 날짜를 고르면 그날 들르는 곳이 순서대로 이어져 보여요.</p>
+  <div class="chips mapdays" id="mdays" role="group" aria-label="날짜 고르기"><button class="chip" data-day="" aria-pressed="true">전체</button>${DAYS.map(d => `<button class="chip" data-day="${d}" aria-pressed="false">${d}</button>`).join("")}</div>
   <div class="mapbox"><div id="gmap"></div>
     <div class="gkey" id="gkey" hidden><div><b>구글 지도 키를 넣어 주세요</b><p class="muted">이 브라우저에만 저장돼요. 해인 님도 같은 키를 한 번 넣으면 돼요.</p>
       <input id="gkeyin" type="password" autocomplete="off" placeholder="AIza..." aria-label="구글 지도 API 키"><button class="btn main" id="gkeyok">저장하고 지도 보기</button><p class="gerr" id="gerr" role="alert"></p></div></div>
     <div class="mapcap" id="mapcap" aria-live="polite"><b>전체 여정</b><span>12/29 → 1/7</span></div>
     <div class="mapctl"><button class="btn main" id="mplay">▶ 동선 재생</button>
       <button class="btn ghost" id="mprev" aria-label="이전 구간">‹</button><button class="btn ghost" id="mnext" aria-label="다음 구간">›</button></div>
-    <div class="mapviews">${Object.entries(VIEWS).map(([k, v]) => `<button class="chip" data-mv="${k}" aria-pressed="${k === "all"}">${v[0]}</button>`).join("")}<button class="chip" id="mpins" aria-pressed="false">후보 핀</button></div>
+    <div class="mapviews">${Object.entries(VIEWS).map(([k, v]) => `<button class="chip" data-mv="${k}" aria-pressed="${k === "all"}">${v[0]}</button>`).join("")}<button class="chip" id="mpins" aria-pressed="false">후보 핀</button><button class="chip" id="mwide" aria-pressed="false" hidden>하루 전체</button></div>
   </div>
-  <div class="legend" style="margin-block:12px 22px">${["fly", "car", "boat"].map(m => `<span style="--c:${MODE[m][1]}">${MODE[m][0]}${m === "car" ? "·버스" : ""}</span>`).join("")}<span class="muted">핀을 누르면 구글에 등록된 영업시간·평점·사진이 떠요 · RESET 위치는 대략</span></div>
-  <ol class="legs" id="mlegs">${LEGS.map(l => `<li><button data-leg="${l.i}"><span class="ld">${l.d}</span><span class="lm" style="--c:${MODE[l.m][1]}">${MODE[l.m][0]}</span><span class="lt"><b>${esc(P[l.a].n)} → ${esc(P[l.b].n)}</b><br><span class="muted">${esc(l.t)} · 약 ${Math.round(km(l.a, l.b)).toLocaleString("ko-KR")}km</span></span></button></li>`).join("")}</ol>`;
+  <div class="legend" style="margin-block:12px 22px">${["fly", "car", "rail", "walk", "boat"].map(m => `<span style="--c:${MODE[m][1]}">${MODE[m][0]}${m === "car" ? "·버스" : ""}</span>`).join("")}<span class="muted">핀을 누르면 구글에 등록된 영업시간·평점·사진이 떠요 · 지하철과 배는 대략의 경로예요</span></div>
+  <ol class="legs" id="mlegs">${LEGS.map(l => `<li data-d="${l.d}"><button data-leg="${l.i}"><span class="ld">${l.d}</span><span class="lm" style="--c:${MODE[l.m][1]}">${MODE[l.m][0]}</span><span class="lt"><b>${esc(P[l.a].n)} → ${esc(P[l.b].n)}</b><br><span class="muted">${esc(l.t)} · 약 ${dist(l)}</span></span></button></li>`).join("")}</ol>`;
 
   const $ = s => root.querySelector(s);
   const cap = $("#mapcap"), playBtn = $("#mplay"), keyBox = $("#gkey"), errEl = $("#gerr");
   let map, AM, PinEl, Place, info, ready = false, active = -1, playing = false, token = 0;
-  let ghost = [], prog = [], paths = LEGS.map(() => null), veh = null, stopMk = {}, candMk = [], pinsOn = false;
+  let day = "", wide = false, prog = [], paths = LEGS.map(() => null), veh = null, stopMk = {}, candMk = [], pinsOn = false;
 
   const setCap = l => { cap.innerHTML = l ? `<b>${esc(l.d)} · ${esc(P[l.a].n)} → ${esc(P[l.b].n)}</b><span>${MODE[l.m][0]} · ${esc(l.t)}</span>` : `<b>전체 여정</b><span>12/29 → 1/7 · ${LEGS.length}구간</span>`; };
+  // 지금 보고 있는 구간들: 날짜를 골랐으면 그날만, 아니면 전부
+  const scope = () => day ? LEGS.filter(l => l.d === day).map(l => l.i) : LEGS.map(l => l.i);
+  const major = i => P[LEGS[i].a].h && P[LEGS[i].b].h;
+  const setDayCap = () => { const n = scope(); cap.innerHTML = `<b>${esc(day)} 동선</b><span>${n.length}구간 · ${esc(P[LEGS[n[0]].a].n)} → ${esc(P[LEGS[n[n.length - 1]].b].n)}</span>`; };
   const markList = i => root.querySelectorAll("#mlegs button").forEach(b => b.classList.toggle("on", +b.dataset.leg === i));
   const setView = k => root.querySelectorAll("[data-mv]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mv === k));
   const LL = k => ({ lat: P[k].lat, lng: P[k].lon });
-  const fitKeys = keys => { const b = new google.maps.LatLngBounds(); keys.forEach(k => b.extend(LL(k))); map.fitBounds(b, { top: 90, bottom: 90, left: 50, right: 50 }); };
+  // 아주 가까운 두 곳도 골목이 보일 정도까지만 확대해요
+  const fit = b => { const c = b.getCenter(), m = .0015; b.extend({ lat: c.lat() + m, lng: c.lng() + m }); b.extend({ lat: c.lat() - m, lng: c.lng() - m }); map.fitBounds(b, { top: 90, bottom: innerWidth <= 600 ? 130 : 90, left: 50, right: 50 }); };
+  const fitKeys = keys => { const b = new google.maps.LatLngBounds(); keys.forEach(k => b.extend(LL(k))); fit(b); };
   const mid = (a, b, t) => google.maps.geometry ? google.maps.geometry.spherical.interpolate(a, b, t) : new google.maps.LatLng(a.lat() + (b.lat() - a.lat()) * t, a.lng() + (b.lng() - a.lng()) * t);
 
   async function legPath(i) {
     if (paths[i]) return paths[i];
     const l = LEGS[i], a = new google.maps.LatLng(LL(l.a)), b = new google.maps.LatLng(LL(l.b));
     let pts = null;
-    if (l.m === "car" || l.m === "bus") {
+    if (l.via) pts = [a, ...l.via.map(v => new google.maps.LatLng(v[0], v[1])), b];
+    else if (l.m === "car" || l.m === "bus" || l.m === "walk") {
       try {
         const { Route } = await google.maps.importLibrary("routes");
-        const r = await Route.computeRoutes({ origin: LL(l.a), destination: LL(l.b), travelMode: "DRIVING", fields: ["path"] });
+        const r = await Route.computeRoutes({ origin: LL(l.a), destination: LL(l.b), travelMode: l.m === "walk" ? "WALKING" : "DRIVING", fields: ["path"] });
         pts = r.routes[0].path.map(p => new google.maps.LatLng(typeof p.lat === "function" ? p.lat() : p.lat, typeof p.lng === "function" ? p.lng() : p.lng));
       } catch (e) { pts = null; }
     }
@@ -118,14 +216,49 @@ window.TripMap = { mount(root) {
   const cut = (pts, p) => { const n = (pts.length - 1) * p, k = Math.floor(n), out = pts.slice(0, k + 1); if (k < pts.length - 1) { const f = n - k; out.push(new google.maps.LatLng(pts[k].lat() + (pts[k + 1].lat() - pts[k].lat()) * f, pts[k].lng() + (pts[k + 1].lng() - pts[k].lng()) * f)); } return out; };
   const polyOpts = (l, on) => ({ strokeColor: MODE[l.m][1], strokeOpacity: .95, strokeWeight: on ? 6 : 4, zIndex: on ? 5 : 3, map });
 
-  async function drawAll() {
-    for (let i = 0; i < LEGS.length; i++) { const pts = await legPath(i); prog[i] = prog[i] || new google.maps.Polyline({ ...polyOpts(LEGS[i], false), path: pts }); }
+  // 필요한 구간만 길을 불러와요 (전체 화면에서는 큰 이동만, 확대하거나 날짜를 고르면 나머지도)
+  const ensure = ids => Promise.all(ids.map(async i => { const pts = await legPath(i); prog[i] = prog[i] || new google.maps.Polyline({ ...polyOpts(LEGS[i], false), path: [], map }); return pts; }));
+  function labels() {
+    if (!map) return;
+    const near = map.getZoom() >= NEAR, order = [];
+    if (day) scope().forEach(i => [LEGS[i].a, LEGS[i].b].forEach(k => { if (!order.includes(k)) order.push(k); }));
+    Object.keys(stopMk).forEach(k => {
+      const on = day ? order.includes(k) : P[k].h || near, mk = stopMk[k], want = on ? map : null;
+      const txt = (day ? order.indexOf(k) + 1 + ". " : "") + P[k].n;
+      const lb = mk.content.firstChild;
+      if (lb.textContent !== txt) { lb.textContent = txt; lb.style.width = ""; }
+      if (mk.map !== want) mk.map = want;
+    });
+    place(day ? order : Object.keys(stopMk).filter(k => P[k].h || near));
   }
-  function setProg(i, p) { prog[i].setPath(p <= 0 ? [] : cut(paths[i], p)); }
+  // 이름표가 서로 가리지 않게 점의 위·오른쪽·왼쪽·아래 중 빈 자리에 놓아요. 전체 화면에서 자리가 없으면 점만 남겨요.
+  function place(keys) {
+    const pr = map.getProjection(); if (!pr) return;
+    const sc = 2 ** map.getZoom(), put = [], H = 26;
+    const pt = keys.map(k => { const q = pr.fromLatLngToPoint(new google.maps.LatLng(LL(k))); return { k, x: q.x * sc, y: q.y * sc }; });
+    pt.forEach(({ k, x, y }) => {
+      const lb = stopMk[k].content.firstChild, w = lb.textContent.length * 11 + 22;
+      const tries = [];
+      for (const up of day ? [0, 1, 2] : [0]) { const d = up * (H + 2); tries.push([-w / 2, -H - 9 - d], [10, -H / 2 - d], [-w - 10, -H / 2 - d], [-w / 2, 9 + d], [10, -H / 2 + d], [-w - 10, -H / 2 + d]); }
+      let best = null, low = Infinity;
+      for (const [dx, dy] of tries) {
+        const b = [x + dx, y + dy, x + dx + w, y + dy + H];
+        let over = 0;
+        put.forEach(o => { const ox = Math.min(b[2], o[2]) - Math.max(b[0], o[0]), oy = Math.min(b[3], o[3]) - Math.max(b[1], o[1]); if (ox > 0 && oy > 0) over += ox * oy; });
+        if (day) pt.forEach(o => { if (o.k !== k && o.x > b[0] - 4 && o.x < b[2] + 4 && o.y > b[1] - 4 && o.y < b[3] + 4) over += 60; });
+        if (over < low) { low = over; best = { dx, dy, b }; if (!over) break; }
+      }
+      const show = day || low < 1;
+      lb.style.visibility = show ? "" : "hidden"; lb.style.width = w + "px"; lb.style.left = best.dx + "px"; lb.style.top = best.dy + "px";
+      if (show) put.push(best.b);
+    });
+  }
+  async function nearLegs() { if (day || playing || !ready || map.getZoom() < NEAR) return; const my = token; await ensure(scope()); if (my === token && !day && !playing) showAll(); }
+  function setProg(i, p) { if (prog[i]) prog[i].setPath(p <= 0 ? [] : cut(paths[i], p)); }
   function vehicle(i, p) {
     const l = LEGS[i], pts = paths[i], c = cut(pts, p), pos = c[c.length - 1];
     if (!veh) { const d = document.createElement("div"); d.className = "gveh"; veh = new AM({ map, position: pos, content: d, zIndex: 20 }); }
-    veh.content.textContent = { fly: "✈️", car: "🚗", bus: "🚌", boat: "🛥️" }[l.m]; veh.position = pos; veh.map = map;
+    veh.content.textContent = { fly: "✈️", car: "🚗", bus: "🚌", rail: "🚇", walk: "🚶", boat: "🛥️" }[l.m]; veh.position = pos; veh.map = map;
   }
   const hideVeh = () => { if (veh) veh.map = null; };
 
@@ -137,25 +270,44 @@ window.TripMap = { mount(root) {
   }
   async function showLeg(i, fresh) {
     const l = LEGS[i]; active = i; setCap(l); markList(i); setView("");
-    await legPath(i); const z0 = map.getZoom(), tl = tiles(map, 2500); const b = new google.maps.LatLngBounds(); paths[i].forEach(p => b.extend(p)); map.fitBounds(b, { top: 90, bottom: 90, left: 50, right: 50 });
+    await ensure([i]); if (active !== i) return; const z0 = map.getZoom(), tl = tiles(map, 2500); const b = new google.maps.LatLngBounds(); paths[i].forEach(p => b.extend(p)); fit(b);
     prog.forEach((pl, j) => pl && pl.setOptions({ strokeWeight: j === i ? 7 : 4, strokeOpacity: j === i ? 1 : .55 }));
-    if (fresh) { setProg(i, 0); await settle(map); if (Math.abs(map.getZoom() - z0) >= 3) await tl; await sleep(RM ? 0 : 250); await animate(i, l.m === "fly" ? 2200 : 1500); }
+    if (fresh) { setProg(i, 0); await settle(map); if (Math.abs(map.getZoom() - z0) >= 3) await tl; await sleep(RM ? 0 : 250); await animate(i, l.m === "fly" ? 2200 : l.m === "walk" ? 1000 : 1500); }
+  }
+  const upTo = i => { const ids = scope(); prog.forEach((_, j) => setProg(j, ids.includes(j) && j < i ? 1 : 0)); };
+  const showAll = () => { const ids = scope(); prog.forEach((pl, j) => { if (!pl) return; setProg(j, ids.includes(j) ? 1 : 0); pl.setOptions({ strokeWeight: day ? 5 : 4, strokeOpacity: .95 }); }); };
+  async function rest() {
+    // 크게 확대할 때 선이 뭉개져 보이지 않게, 지도가 멈춘 뒤에 선을 그려요
+    const my = ++token; active = -1; markList(-1); prog.forEach((_, j) => setProg(j, 0)); labels();
+    if (day) { setDayCap(); setView(""); fitKeys(FOCUS[day] && !wide ? FOCUS[day] : scope().flatMap(i => [LEGS[i].a, LEGS[i].b])); }
+    else { setCap(null); setView("all"); fitKeys(VIEWS.all[1]); }
+    await Promise.all([settle(map), ensure(day ? scope() : scope().filter(major))]);
+    if (my === token) showAll();
+  }
+  const setWide = v => { wide = v; $("#mwide").setAttribute("aria-pressed", v); };
+  async function setDay(d) {
+    stop(); day = d; active = -1; setWide(false); $("#mwide").hidden = !FOCUS[d];
+    root.querySelectorAll("[data-day]").forEach(b => b.setAttribute("aria-pressed", b.dataset.day === d));
+    root.querySelectorAll("#mlegs li").forEach(li => li.hidden = !!d && li.dataset.d !== d);
+    if (!ready) return;
+    await rest();
   }
   async function play(from) {
-    token++; const me = token; playing = true; playBtn.textContent = "❚❚ 멈춤";
-    prog.forEach((_, j) => setProg(j, j < from ? 1 : 0));
-    for (let i = from; i < LEGS.length; i++) { if (me !== token) return; await showLeg(i, true); if (me !== token) return; await sleep(350); }
+    token++; const me = token, ids = scope(); playing = true; playBtn.textContent = "❚❚ 멈춤"; labels(); upTo(from);
+    for (const i of ids.filter(i => i >= from)) { if (me !== token) return; await showLeg(i, true); if (me !== token) return; await sleep(350); }
     if (me !== token) return;
-    stop(); active = -1; setCap(null); markList(-1); setView("all"); prog.forEach((_, j) => setProg(j, 1)); prog.forEach(pl => pl.setOptions({ strokeWeight: 4, strokeOpacity: .95 })); fitKeys(VIEWS.all[1]);
+    stop(); rest();
   }
   function stop() { token++; playing = false; hideVeh(); playBtn.textContent = "▶ 동선 재생"; }
-  const showAll = () => { prog.forEach((pl, j) => { setProg(j, 1); pl.setOptions({ strokeWeight: 4, strokeOpacity: .95 }); }); };
+  const move = step => { if (!ready) return; stop(); const ids = scope(), k = ids.indexOf(active), i = ids[Math.max(0, Math.min(ids.length - 1, k + step))]; upTo(i); showLeg(i, true); };
 
-  playBtn.onclick = () => { if (!ready) return; if (playing) { stop(); showAll(); } else play(active >= 0 && active < LEGS.length - 1 ? active : 0); };
-  $("#mnext").onclick = () => { if (!ready) return; stop(); const i = Math.min(LEGS.length - 1, active + 1); prog.forEach((_, j) => setProg(j, j < i ? 1 : 0)); showLeg(i, true); };
-  $("#mprev").onclick = () => { if (!ready) return; stop(); const i = Math.max(0, active - 1); prog.forEach((_, j) => setProg(j, j < i ? 1 : 0)); showLeg(i, true); };
+  playBtn.onclick = () => { if (!ready) return; const ids = scope(); if (playing) { stop(); showAll(); } else play(ids.includes(active) && active !== ids[ids.length - 1] ? active : ids[0]); };
+  $("#mnext").onclick = () => move(1);
+  $("#mprev").onclick = () => move(-1);
+  $("#mwide").onclick = () => { if (!ready) return; stop(); setWide(!wide); rest(); };
+  $("#mdays").onclick = e => { const b = e.target.closest("[data-day]"); if (b) setDay(b.dataset.day); };
   $("#mlegs").addEventListener("click", e => { const b = e.target.closest("[data-leg]"); if (!b || !ready) return; stop(); showAll(); showLeg(+b.dataset.leg, true); $("#gmap").scrollIntoView({ block: "nearest", behavior: RM ? "auto" : "smooth" }); });
-  root.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { if (!ready) return; stop(); active = -1; showAll(); setCap(null); markList(-1); setView(b.dataset.mv); cap.querySelector("b").textContent = VIEWS[b.dataset.mv][0]; fitKeys(VIEWS[b.dataset.mv][1]); });
+  root.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { if (!ready) return; if (day) setDay(""); stop(); active = -1; prog.forEach((_, j) => setProg(j, 0)); setCap(null); markList(-1); setView(b.dataset.mv); cap.querySelector("b").textContent = VIEWS[b.dataset.mv][0]; fitKeys(VIEWS[b.dataset.mv][1]); const my = token; settle(map).then(() => { if (my === token) { showAll(); nearLegs(); } }); });
 
   // 후보 장소 핀: 구글 장소 검색으로 위치를 찾고, 누르면 영업시간·평점·사진을 보여줘요
   const cache = (() => { try { return JSON.parse(localStorage.getItem(PLN) || "{}"); } catch (e) { return {}; } })();
@@ -204,14 +356,15 @@ window.TripMap = { mount(root) {
         const box = document.createElement("div"); box.className = "ginfo"; box.innerHTML = '<div class="gload">구글 정보를 불러오는 중…</div>';
         info.setContent(box); info.setPosition(e.latLng); info.open({ map }); fillInfo(box, Place, e.placeId);
       });
-      Object.keys(P).forEach(k => { if (!LEGS.some(l => l.a === k || l.b === k)) return; const d = document.createElement("div"); d.className = "gstop"; d.textContent = P[k].n; stopMk[k] = new AM({ map, position: LL(k), content: d, zIndex: 10 }); stopMk[k].addListener("gmp-click", async () => {
+      Object.keys(P).forEach(k => { if (!LEGS.some(l => l.a === k || l.b === k)) return; const d = document.createElement("div"); d.className = "gdot"; d.innerHTML = `<span class="gstop">${esc(P[k].n)}</span>`; stopMk[k] = new AM({ map: P[k].h ? map : null, position: LL(k), content: d, zIndex: P[k].h ? 11 : 10 }); stopMk[k].addListener("gmp-click", async () => {
         const box = document.createElement("div"); box.className = "ginfo"; box.innerHTML = `<b>${esc(P[k].n)}</b><div class="gload">구글 정보를 불러오는 중…</div>`;
         info.setContent(box); info.open({ map, anchor: stopMk[k] });
         try { const { places } = await Place.searchByText({ textQuery: P[k].q || P[k].n, locationBias: LL(k), fields: ["id"], maxResultCount: 1 }); if (places[0]) fillInfo(box, Place, places[0].id); else box.querySelector(".gload").textContent = "구글 정보를 찾지 못했어요."; } catch (e) { box.querySelector(".gload").textContent = "구글 정보를 가져오지 못했어요."; }
       }); });
       keyBox.hidden = true;
       await settle(map); fitKeys(VIEWS.all[1]);
-      await drawAll(); showAll(); setCap(null); fitKeys(VIEWS.all[1]); ready = true;
+      await ensure(LEGS.map(l => l.i).filter(major)); ready = true; map.addListener("idle", () => { labels(); nearLegs(); });
+      if (day) setDay(day); else rest();
     } catch (e) { ready = false; keyBox.hidden = false; errEl.textContent = e.message || "지도를 열지 못했어요."; loading = null; }
   }
   window.gm_authFailure = () => { keyBox.hidden = false; errEl.textContent = "키가 거절됐어요. 키를 다시 확인하거나, 허용된 사이트 주소에서 열었는지 확인해 주세요."; try { localStorage.removeItem(KEYN); } catch (e) {} };
