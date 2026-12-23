@@ -18,20 +18,19 @@ window.TRIP = {
     ["의정부 ↔ 인천공항 7200 버스", 54000, "2인 왕복"],
     ["eSIM 2명 (태국 Dtac 10일 + 중국 1일)", 18300, "미구매, 12/21 가격"],
     ["마사지 3곳", 96000, "12/30 SAANTI 발 800바트, 1/5 Nature Garden 오일 700바트, 1/6 Supakorn 타이 600바트, 팁 약 300바트. 이미 일정에 있으니 후보에서 또 넣으면 중복이에요"],
-    ["기념품·출발 전 준비물", 80000, "선크림·방수팩 등 포함"]
+    ["기념품·출발 전 준비물", 110000, "선크림·방수팩 등 포함"]
   ],
   // 이미 정한 것 (예약 전이라도 예산에 들어감)
   fixedPlans: [["1/2 라일레이 롱테일 보트 왕복", 16000], ["1/3 마야베이 입장료 (현장 현금 1인 400바트)", 32000],
-    ["1/5 맹그로브 카약 (와그, 1인 28,861원, 미예약)", 57722], ["12/31 방끄라짜오 배·자전거", 10000]],
+    ["12/31 방끄라짜오 배·자전거", 10000]],
 
   // 고르면 끝나는 결정 (하나만 선택)
   decisions: [
     {
       id: "elephant", title: "1/4 코끼리 목욕 (Krabi Elephant Shelter · Bathe With Me)", day: "d0104", slot: "오후",
-      note: "13:00 · 1.5시간 · 아오낭 픽업 · 아직 미예약. Klook은 결제 단계 '픽업 장소 이용 불가' 오류라 업체에 메일 문의함. KKday는 같은 체험이 2인 103,278원으로 더 싸지만 12/23 기준 1월 날짜가 아직 안 열렸어요",
+      note: "13:00 · 1.5시간 · 공식 사이트에서 예약 (Klook은 결제 오류) · Frank 왕복 픽업 포함 · 환불 불가 · 아직 미예약",
       options: [
-        { id: "klook", name: "Klook", desc: "2인 117,600원 · 24시간 전 무료 취소 · 지금 결제 오류, 업체 답장 후 다시 시도", cost: 117600, url: "https://www.klook.com/ko/" },
-        { id: "pelago", name: "Pelago (대안)", desc: "1인 약 $44 · 2인 약 13만 원 · 이 옵션은 픽업 포함이라고 쓰여 있지 않아 결제 전 확인", cost: 127600, url: "https://www.pelago.com/" }
+        { id: "official", name: "공식 사이트", desc: "2인 3,045바트 (수수료 포함) · 약 119,200원 · 카드 수수료 3%가 붙으면 약 122,800원", cost: 119200, url: "https://krabielephantshelter.com/reservations/" }
       ]
     }
   ],
@@ -80,9 +79,10 @@ window.TRIP = {
       ["11:00", "씻고 이른 점심", "plan"],
       ["17:30", "해변 따라 걸으며 노파랏타라 노을 → 랜드마크 야시장 저녁 (걸어서 약 42분, 올 때는 썽태우)", "plan"] ] },
     { id: "d0105", date: "1/5", dow: "화", place: "크라비 → 돈므앙", sleep: "RESET at DMK", items: [
-      ["07:45", "Frank 미리 체크아웃 (짐 맡기기)", "plan"],
-      ["08:20", "아오 탈레인 맹그로브 카약 (~13:00, 로비 픽업, 미예약)", "plan"],
-      ["13:15", "숙소 근처에서 빠른 점심, 공항에서 먹을 저녁 포장", "plan"],
+      ["08:30", "아오낭 해변 산책", "plan"],
+      ["10:00", "느긋한 브런치 (해변 쪽 카페)", "plan"],
+      ["11:30", "Frank 체크아웃 (12:00까지), 짐 맡기기", "plan"],
+      ["12:30", "카페에서 쉬고, 공항에서 먹을 저녁 포장", "plan"],
       ["14:15", "마사지 ② Nature Garden 오일 60분 (2인 700바트, 차로 9분이라 픽업 부탁 또는 그랩)", "plan"],
       ["16:00", "공항버스로 크라비 공항 (최대 90분)", "plan"],
       ["19:25", "SL813 크라비 → 돈므앙 21:00", "done"],
@@ -218,7 +218,7 @@ window.TRIP = {
     { id: "k-bioswim", area: "크라비", cat: "체험", name: "야광 플랑크톤 수영 + 섬 선셋", desc: "오후 섬 투어, 선셋, 해변 바비큐, 밤바다 수영. 수영 필요", price: "2인 약 11만 원", cost: 110000, when: "약 6시간, 오후~밤", url: "https://aaa.com/tripcanvas/thing-to-do/bio-luminescent-swimming-from-krabi-110534P119" },
     { id: "k-dive", area: "크라비", cat: "체험", name: "체험 다이빙", desc: "자격증 없이 강사와 12m까지 2회. 다이빙 후 18~24시간 비행 금지라 1/4 낮까지만", price: "1인 4,000바트 안팎 (업체 확인)", cost: 320000, when: "하루" },
     { id: "k-climb", area: "크라비", cat: "체험", name: "라일레이 암벽등반 초보", desc: "석회암 절벽을 강사와 밧줄 매고. 장비·픽업 포함", price: "2인 약 17만 원", cost: 170000, when: "4시간", url: "https://www.headout.com/climbing/krabi-railay-beach-rock-climbing-e-58264/" },
-    { id: "k-kayak", area: "크라비", cat: "체험", name: "아오 탈레인 맹그로브 카약", desc: "석회암 절벽과 맹그로브 숲 사이 카약. 픽업 포함. 1/5 오전 일정에 이미 넣었어요", price: "2인 약 5.8만 원 (와그)", cost: 57722, when: "반나절, 8:30 또는 13:30", url: "https://www.waug.com/ko/activities/135777" },
+    { id: "k-kayak", area: "크라비", cat: "체험", name: "아오 탈레인 맹그로브 카약", desc: "석회암 절벽과 맹그로브 숲 사이 카약. 픽업 포함. 식비·기념품을 지키려고 12/23에 일정에서 뺐어요", price: "2인 약 5.8만 원 (와그)", cost: 57722, when: "반나절, 8:30 또는 13:30", url: "https://www.waug.com/ko/activities/135777" },
     { id: "k-emerald", area: "크라비", cat: "체험", name: "에메랄드 풀·온천 정글 투어", desc: "숲속 천연 수영장과 온천 폭포, 현지 점심", price: "약 10만 원 + 공원비 1,200바트", cost: 148000, when: "9:30부터 5~6시간", url: "https://www.aaa.com/tripcanvas/thing-to-do/half-day-jungle-tour-to-emerald-pool-and-krabi-hot-spring-110534P87" },
     { id: "k-viewpoint", area: "크라비", cat: "체험", name: "라일레이 전망대·라군 하이킹", desc: "왕복 1km, 처음 90m는 밧줄 잡고 거의 수직. 운동화 필수, 라군은 밀물 때만 수영", price: "무료", cost: 0, when: "1/2 라일레이 가는 날, 1~2시간", url: "https://www.weseektravel.com/east-railay-viewpoint-princess-lagoon/" },
     { id: "k-phranang", area: "크라비", cat: "체험", name: "프라낭 동굴 해변", desc: "오전 일찍 가면 투어 배가 오기 전이라 한산", price: "무료", cost: 0, when: "1/2 오전" },
@@ -270,8 +270,7 @@ window.TRIP = {
   ],
 
   todos: [
-    ["now", "t-giants2", "1/4 코끼리 목욕 13:00 예약 (업체 메일 답장 확인 → Klook 재시도. KKday에 1월 날짜가 열리면 그쪽이 약 1.4만 원 싸고, Pelago는 픽업 포함 확인 후)"],
-    ["now", "t-kayak", "1/5 맹그로브 카약 예약 (와그, 1/1부터 취소 수수료 100%라 12/31까지)"],
+    ["now", "t-giants2", "1/4 코끼리 목욕 13:00 예약 (공식 사이트, 총액 3,045바트인지 확인, 환불 불가)"],
     ["before", "t-nature", "1/5 14:15 Nature Garden 마사지 예약 (WhatsApp, 픽업·샤워 문의)"],
     ["before", "t-kbvbus", "1/1 저녁 공항버스 유무와 1/5 16:00 버스 타는 곳을 Frank에 문의"],
     ["before", "t-frank", "Frank에 조식·침대·짐 보관·보증금 문의"],
