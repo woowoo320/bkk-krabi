@@ -367,7 +367,8 @@ window.TripMap = { mount(root) {
       if (day) setDay(day); else rest();
     } catch (e) { ready = false; keyBox.hidden = false; errEl.textContent = e.message || "지도를 열지 못했어요."; loading = null; }
   }
-  window.gm_authFailure = () => { keyBox.hidden = false; errEl.textContent = "키가 거절됐어요. 키를 다시 확인하거나, 허용된 사이트 주소에서 열었는지 확인해 주세요."; try { localStorage.removeItem(KEYN); } catch (e) {} };
+  // 키는 지우지 않아요. 카톡 같은 앱 안 브라우저는 주소를 구글에 안 넘겨서 맞는 키도 거절될 수 있어요.
+  window.gm_authFailure = () => { keyBox.hidden = false; const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps/i.test(navigator.userAgent); errEl.textContent = inApp ? "앱 안 브라우저에서는 지도가 막혀요. 메뉴에서 '다른 브라우저로 열기'를 눌러 사파리나 크롬에서 열어 주세요." : "키가 거절됐어요. 사파리나 크롬에서 woowoo320.github.io/bkk-krabi/ 주소로 열었는지 확인해 주세요. 그래도 안 되면 키를 다시 넣어 주세요."; };
   $("#gkeyok").onclick = () => { const v = $("#gkeyin").value.trim(); if (!v) return; try { localStorage.setItem(KEYN, v); } catch (e) {} start(v); };
   const saved = (() => { try { return localStorage.getItem(KEYN); } catch (e) { return null; } })();
   if (saved) start(saved); else keyBox.hidden = false;
