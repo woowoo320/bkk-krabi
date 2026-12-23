@@ -295,7 +295,7 @@ function trCard(t) {
 // ---------- 화면: 예산 ----------
 function vMoney() {
   const b = budget();
-  const parts = [["결제 완료", b.paid, "#0a6b74"], ["꼭 쓸 돈", b.must, "#3cc4c0"], ["정한 일정 (라일레이·입장료·코끼리·무에타이)", b.fixed + b.dec, "#ffb08a"], ["일정에 넣은 후보", b.picks, "#ff5a3c"]];
+  const parts = [["결제 완료", b.paid, "#0a6b74"], ["꼭 쓸 돈", b.must, "#3cc4c0"], ["정한 일정 (라일레이·입장료·코끼리·카약·자전거)", b.fixed + b.dec, "#ffb08a"], ["일정에 넣은 후보", b.picks, "#ff5a3c"]];
   const max = Math.max(T.cap * 1.08, b.total * 1.03);
   const pct = v => (v / max * 100).toFixed(2) + "%";
   const left = T.cap - b.total;
