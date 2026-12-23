@@ -50,7 +50,7 @@ const P = {
 const ARL = [[13.751, 100.5612], [13.7428, 100.6003], [13.7379, 100.6453], [13.7328, 100.6915], [13.7276, 100.7486], [13.6981, 100.7522]];
 const MRT_S = [[13.7375, 100.5171], [13.7325, 100.5293], [13.7293, 100.5366]];
 const MRT_BKK = [...MRT_S, [13.7257, 100.5457], [13.7231, 100.5601], [13.7385, 100.5614], [13.7487, 100.5633], ...ARL];
-const MRT_KP = [[13.8029, 100.5538], [13.8137, 100.56], [13.8063, 100.5733], [13.7787, 100.5737], [13.7578, 100.565], [13.7487, 100.5633], ...ARL];
+const MRT_KP = [[13.7978, 100.55], [13.7982, 100.5512], [13.8029, 100.5538], [13.8137, 100.56], [13.8063, 100.5733], [13.7787, 100.5737], [13.7578, 100.565], [13.7487, 100.5633], ...ARL];
 const SEA = [[8.027, 98.8175], [8.016, 98.8255]];
 const LEGS = [
   ["12/29", "home", "ICN", "bus", "10:00쯤 7200 공항버스"],
@@ -239,7 +239,7 @@ window.TripMap = { mount(root) {
     pt.forEach(({ k, x, y }) => {
       const lb = stopMk[k].content.firstChild, w = lb.textContent.length * 11 + 22;
       const tries = [];
-      for (const up of [0, 1, 2]) { const d = up * (H + 2); tries.push([-w / 2, -H - 9 - d], [10, -H / 2 - d], [-w - 10, -H / 2 - d], [-w / 2, 9 + d], [10, -H / 2 + d], [-w - 10, -H / 2 + d]); }
+      for (const up of day ? [0, 1, 2] : [0]) { const d = up * (H + 2); tries.push([-w / 2, -H - 9 - d], [10, -H / 2 - d], [-w - 10, -H / 2 - d], [-w / 2, 9 + d], [10, -H / 2 + d], [-w - 10, -H / 2 + d]); }
       let best = null, low = Infinity;
       for (const [dx, dy] of tries) {
         const b = [x + dx, y + dy, x + dx + w, y + dy + H];
@@ -276,18 +276,21 @@ window.TripMap = { mount(root) {
   }
   const upTo = i => { const ids = scope(); prog.forEach((_, j) => setProg(j, ids.includes(j) && j < i ? 1 : 0)); };
   const showAll = () => { const ids = scope(); prog.forEach((pl, j) => { if (!pl) return; setProg(j, ids.includes(j) ? 1 : 0); pl.setOptions({ strokeWeight: day ? 5 : 4, strokeOpacity: .95 }); }); };
-  function rest() {
-    active = -1; markList(-1); showAll(); labels();
+  async function rest() {
+    // 크게 확대할 때 선이 뭉개져 보이지 않게, 지도가 멈춘 뒤에 선을 그려요
+    const my = ++token; active = -1; markList(-1); prog.forEach((_, j) => setProg(j, 0)); labels();
     if (day) { setDayCap(); setView(""); fitKeys(FOCUS[day] && !wide ? FOCUS[day] : scope().flatMap(i => [LEGS[i].a, LEGS[i].b])); }
     else { setCap(null); setView("all"); fitKeys(VIEWS.all[1]); }
+    await Promise.all([settle(map), ensure(day ? scope() : scope().filter(major))]);
+    if (my === token) showAll();
   }
   const setWide = v => { wide = v; $("#mwide").setAttribute("aria-pressed", v); };
   async function setDay(d) {
-    stop(); day = d; active = -1; setWide(false); $("#mwide").hidden = !FOCUS[d]; const my = token;
+    stop(); day = d; active = -1; setWide(false); $("#mwide").hidden = !FOCUS[d];
     root.querySelectorAll("[data-day]").forEach(b => b.setAttribute("aria-pressed", b.dataset.day === d));
     root.querySelectorAll("#mlegs li").forEach(li => li.hidden = !!d && li.dataset.d !== d);
     if (!ready) return;
-    rest(); if (d) { await ensure(scope()); if (my === token && day === d) showAll(); }
+    await rest();
   }
   async function play(from) {
     token++; const me = token, ids = scope(); playing = true; playBtn.textContent = "❚❚ 멈춤"; labels(); upTo(from);
@@ -304,7 +307,7 @@ window.TripMap = { mount(root) {
   $("#mwide").onclick = () => { if (!ready) return; stop(); setWide(!wide); rest(); };
   $("#mdays").onclick = e => { const b = e.target.closest("[data-day]"); if (b) setDay(b.dataset.day); };
   $("#mlegs").addEventListener("click", e => { const b = e.target.closest("[data-leg]"); if (!b || !ready) return; stop(); showAll(); showLeg(+b.dataset.leg, true); $("#gmap").scrollIntoView({ block: "nearest", behavior: RM ? "auto" : "smooth" }); });
-  root.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { if (!ready) return; if (day) setDay(""); stop(); active = -1; showAll(); setCap(null); markList(-1); setView(b.dataset.mv); cap.querySelector("b").textContent = VIEWS[b.dataset.mv][0]; fitKeys(VIEWS[b.dataset.mv][1]); });
+  root.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { if (!ready) return; if (day) setDay(""); stop(); active = -1; prog.forEach((_, j) => setProg(j, 0)); setCap(null); markList(-1); setView(b.dataset.mv); cap.querySelector("b").textContent = VIEWS[b.dataset.mv][0]; fitKeys(VIEWS[b.dataset.mv][1]); const my = token; settle(map).then(() => { if (my === token) { showAll(); nearLegs(); } }); });
 
   // 후보 장소 핀: 구글 장소 검색으로 위치를 찾고, 누르면 영업시간·평점·사진을 보여줘요
   const cache = (() => { try { return JSON.parse(localStorage.getItem(PLN) || "{}"); } catch (e) { return {}; } })();
