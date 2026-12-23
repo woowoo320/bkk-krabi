@@ -448,3 +448,5 @@ html.lock,html.lock body{overflow:hidden}
 .gdot{position:relative;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #0a6b74;box-shadow:0 1px 4px #0006;transform:translateY(50%);cursor:pointer}
 .gdot .gstop{position:absolute;height:26px;box-sizing:border-box;padding:0 6px;display:grid;place-items:center;margin:3px 0 0 3px;cursor:pointer}
 #mwide[hidden]{display:none}
+.glines{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.glines path{fill:none;stroke-linecap:round;stroke-linejoin:round}
