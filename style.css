@@ -442,3 +442,6 @@ html.lock,html.lock body{overflow:hidden}
 .sh-acts{display:flex;gap:8px;position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 4px}
 .sh-acts .btn{flex:1;min-height:50px;font-size:16px}.sh-acts .btn.main{flex:2}
 @media(prefers-reduced-motion:reduce){.sheet,.sheet-bg,.fab{transition:none}.gpin2.drop{animation:none}}
+/* 이동 지도: 날짜별 동선 */
+.legs li[hidden]{display:none}
+.mapdays{gap:6px;margin-bottom:12px}
