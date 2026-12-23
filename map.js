@@ -138,6 +138,31 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const settle = m => new Promise(res => { const t = setTimeout(res, 3500); google.maps.event.addListenerOnce(m, "idle", () => { clearTimeout(t); res(); }); });
 // 크게 확대·축소한 뒤에는 선명한 지도 조각이 다 올 때까지 기다려요 (흐릿한 덩어리 방지)
 const tiles = (m, ms) => new Promise(res => { const t = setTimeout(res, ms); google.maps.event.addListenerOnce(m, "tilesloaded", () => { clearTimeout(t); res(); }); });
+// 동선은 구글 Polyline 대신 직접 그려요. Polyline은 크게 확대할 때 예전 배율로 그린 선을 늘려서 보여 줘 지도를 통째로 가렸어요.
+function lineClass(map) {
+  const NS = "http://www.w3.org/2000/svg", lines = new Set();
+  const ov = new google.maps.OverlayView();
+  let svg = null;
+  ov.onAdd = () => {
+    svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "glines"); svg.setAttribute("aria-hidden", "true");
+    lines.forEach(l => svg.append(l.el)); ov.getPanes().overlayLayer.append(svg);
+  };
+  ov.draw = () => lines.forEach(l => l.render());
+  ov.onRemove = () => svg && svg.remove();
+  ov.setMap(map);
+  return class {
+    constructor(o) {
+      this.path = []; this.el = document.createElementNS(NS, "path"); this.el.setAttribute("stroke", o.strokeColor);
+      lines.add(this); if (svg) svg.append(this.el); this.setOptions(o);
+    }
+    setOptions(o) { this.el.setAttribute("stroke-width", o.strokeWeight); this.el.setAttribute("stroke-opacity", o.strokeOpacity); }
+    setPath(p) { this.path = p; this.render(); }
+    render() {
+      const pr = svg && ov.getProjection(); if (!pr) return;
+      this.el.setAttribute("d", this.path.length < 2 ? "" : "M" + this.path.map(q => { const c = pr.fromLatLngToDivPixel(q); return c.x.toFixed(1) + " " + c.y.toFixed(1); }).join("L"));
+    }
+  };
+}
 let loading = null;
 function loadG(key) {
   if (window.google && google.maps && google.maps.importLibrary) return Promise.resolve();
@@ -182,7 +207,7 @@ window.TripMap = { mount(root) {
 
   const $ = s => root.querySelector(s);
   const cap = $("#mapcap"), playBtn = $("#mplay"), keyBox = $("#gkey"), errEl = $("#gerr");
-  let map, AM, PinEl, Place, info, ready = false, active = -1, playing = false, token = 0;
+  let map, Line, AM, PinEl, Place, info, ready = false, active = -1, playing = false, token = 0;
   let day = "", wide = false, prog = [], paths = LEGS.map(() => null), veh = null, stopMk = {}, candMk = [], pinsOn = false;
 
   const setCap = l => { cap.innerHTML = l ? `<b>${esc(l.d)} · ${esc(P[l.a].n)} → ${esc(P[l.b].n)}</b><span>${MODE[l.m][0]} · ${esc(l.t)}</span>` : `<b>전체 여정</b><span>12/29 → 1/7 · ${LEGS.length}구간</span>`; };
@@ -214,10 +239,10 @@ window.TripMap = { mount(root) {
     return paths[i] = pts;
   }
   const cut = (pts, p) => { const n = (pts.length - 1) * p, k = Math.floor(n), out = pts.slice(0, k + 1); if (k < pts.length - 1) { const f = n - k; out.push(new google.maps.LatLng(pts[k].lat() + (pts[k + 1].lat() - pts[k].lat()) * f, pts[k].lng() + (pts[k + 1].lng() - pts[k].lng()) * f)); } return out; };
-  const polyOpts = (l, on) => ({ strokeColor: MODE[l.m][1], strokeOpacity: .95, strokeWeight: on ? 6 : 4, zIndex: on ? 5 : 3, map });
+  const polyOpts = (l, on) => ({ strokeColor: MODE[l.m][1], strokeOpacity: .95, strokeWeight: on ? 6 : 4 });
 
   // 필요한 구간만 길을 불러와요 (전체 화면에서는 큰 이동만, 확대하거나 날짜를 고르면 나머지도)
-  const ensure = ids => Promise.all(ids.map(async i => { const pts = await legPath(i); prog[i] = prog[i] || new google.maps.Polyline({ ...polyOpts(LEGS[i], false), path: [], map }); return pts; }));
+  const ensure = ids => Promise.all(ids.map(async i => { const pts = await legPath(i); prog[i] = prog[i] || new Line(polyOpts(LEGS[i], false)); return pts; }));
   function labels() {
     if (!map) return;
     const near = map.getZoom() >= NEAR, order = [];
@@ -277,11 +302,10 @@ window.TripMap = { mount(root) {
   const upTo = i => { const ids = scope(); prog.forEach((_, j) => setProg(j, ids.includes(j) && j < i ? 1 : 0)); };
   const showAll = () => { const ids = scope(); prog.forEach((pl, j) => { if (!pl) return; setProg(j, ids.includes(j) ? 1 : 0); pl.setOptions({ strokeWeight: day ? 5 : 4, strokeOpacity: .95 }); }); };
   async function rest() {
-    // 크게 확대할 때 선이 뭉개져 보이지 않게, 지도가 멈춘 뒤에 선을 그려요
-    const my = ++token; active = -1; markList(-1); prog.forEach((_, j) => setProg(j, 0)); labels();
+    const my = ++token; active = -1; markList(-1); showAll(); labels();
     if (day) { setDayCap(); setView(""); fitKeys(FOCUS[day] && !wide ? FOCUS[day] : scope().flatMap(i => [LEGS[i].a, LEGS[i].b])); }
     else { setCap(null); setView("all"); fitKeys(VIEWS.all[1]); }
-    await Promise.all([settle(map), ensure(day ? scope() : scope().filter(major))]);
+    await ensure(day ? scope() : scope().filter(major));
     if (my === token) showAll();
   }
   const setWide = v => { wide = v; $("#mwide").setAttribute("aria-pressed", v); };
@@ -307,7 +331,7 @@ window.TripMap = { mount(root) {
   $("#mwide").onclick = () => { if (!ready) return; stop(); setWide(!wide); rest(); };
   $("#mdays").onclick = e => { const b = e.target.closest("[data-day]"); if (b) setDay(b.dataset.day); };
   $("#mlegs").addEventListener("click", e => { const b = e.target.closest("[data-leg]"); if (!b || !ready) return; stop(); showAll(); showLeg(+b.dataset.leg, true); $("#gmap").scrollIntoView({ block: "nearest", behavior: RM ? "auto" : "smooth" }); });
-  root.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { if (!ready) return; if (day) setDay(""); stop(); active = -1; prog.forEach((_, j) => setProg(j, 0)); setCap(null); markList(-1); setView(b.dataset.mv); cap.querySelector("b").textContent = VIEWS[b.dataset.mv][0]; fitKeys(VIEWS[b.dataset.mv][1]); const my = token; settle(map).then(() => { if (my === token) { showAll(); nearLegs(); } }); });
+  root.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { if (!ready) return; if (day) setDay(""); stop(); active = -1; showAll(); setCap(null); markList(-1); setView(b.dataset.mv); cap.querySelector("b").textContent = VIEWS[b.dataset.mv][0]; fitKeys(VIEWS[b.dataset.mv][1]); });
 
   // 후보 장소 핀: 구글 장소 검색으로 위치를 찾고, 누르면 영업시간·평점·사진을 보여줘요
   const cache = (() => { try { return JSON.parse(localStorage.getItem(PLN) || "{}"); } catch (e) { return {}; } })();
@@ -350,6 +374,7 @@ window.TripMap = { mount(root) {
       await google.maps.importLibrary("geometry");
       AM = marker.AdvancedMarkerElement; Place = places.Place;
       map = new GMap($("#gmap"), { center: { lat: 20, lng: 112 }, zoom: 4, mapId: "DEMO_MAP_ID", mapTypeControl: false, streetViewControl: false, gestureHandling: "greedy", clickableIcons: true });
+      Line = lineClass(map); prog = [];
       info = new InfoWindow({ maxWidth: 270 });
       map.addListener("click", e => {
         if (!e.placeId) return; e.stop();
