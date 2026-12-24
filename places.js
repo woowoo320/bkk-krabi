@@ -284,14 +284,16 @@ window.TripPlaces = { mount(root) {
         box.appendChild(b);
         const btn = b.querySelector("button"); if (btn) btn.onclick = () => openSheet(new Place({ id: pid }));
       });
+      if (G.denyMsg()) return;
       $("#pkey").hidden = true; $("#padd").hidden = false; ready = true; apply(); locate();
-    } catch (e) { $("#pkey").hidden = false; $("#perr").textContent = e.message || "지도를 열지 못했어요."; }
+    } catch (e) { $("#pkey").hidden = false; $("#perr").textContent = G.denyMsg() || e.message || "지도를 열지 못했어요."; }
   }
   $("#pa").onclick = e => { const a = e.target.dataset.a; if (!a) return; area = a; root.querySelectorAll("[data-a]").forEach(b => b.setAttribute("aria-pressed", b.dataset.a === a)); apply(); if (ready && AREAS[a] && !items.some(it => vis(it.c))) { map.setCenter(AREAS[a]); map.setZoom(AREAS[a].z); } };
   $("#pc").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; cat = b.dataset.c; root.querySelectorAll("[data-c]").forEach(x => x.setAttribute("aria-pressed", x === b)); apply(); };
   $("#plist").onclick = e => { const b = e.target.closest("[data-id]"); if (!b || !ready) return; const it = items.find(x => x.c.id === b.dataset.id); if (it) { it.mk.map = map; map.panTo(it.mk.position); open(it); $("#pmap").scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
-  $("#pkeyok").onclick = () => { const v = $("#pkeyin").value.trim(); if (!v) return; G.setKey(v); start(v); };
+  G.onDeny(m => { ready = false; $("#pkey").hidden = false; $("#perr").textContent = m; });
+  $("#pkeyok").onclick = () => G.submitKey($("#pkeyin").value, start);
   renderList();
-  const k = G.key(); if (k) start(k); else $("#pkey").hidden = false;
+  const k = G.key(); if (G.denyMsg()) return; if (k) start(k); else $("#pkey").hidden = false;
 } };
 }

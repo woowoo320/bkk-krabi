@@ -166,6 +166,7 @@ function lineClass(map) {
 let loading = null;
 function loadG(key) {
   if (window.google && google.maps && google.maps.importLibrary) return Promise.resolve();
+  usedKey = key;
   return loading || (loading = new Promise((res, rej) => {
     window.__gmInit = res;
     const s = document.createElement("script");
@@ -174,6 +175,34 @@ function loadG(key) {
     document.head.appendChild(s);
     setTimeout(() => rej(new Error("구글 지도 불러오기가 너무 오래 걸려요.")), 20000);
   }));
+}
+
+// 키가 한 번 거절되면 구글이 그 페이지의 지도 기능을 꺼 버려서, 같은 페이지에서는 맞는 키를 넣어도 지도가 안 열려요.
+// 그래서 거절된 뒤에 키를 다시 넣으면 새로고침하고, 저장된 키로 처음부터 열어요.
+let denied = false, reason = "", usedKey = "";
+const onDeny = [];
+const IN_APP = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps/i.test(navigator.userAgent);
+function denyMsg() {
+  if (IN_APP) return "앱 안 브라우저에서는 지도가 막혀요. 메뉴에서 '다른 브라우저로 열기'를 눌러 사파리나 크롬에서 열어 주세요.";
+  if (/^(InvalidKey|MissingKey)/.test(reason)) return `구글에 없는 키라고 나와요. 빠지거나 더 들어간 글자가 없는지 확인해 주세요. (넣은 키: ${usedKey.length}자, ${usedKey.slice(0, 4)}…${usedKey.slice(-4)})`;
+  if (/^RefererNotAllowed/.test(reason)) return `이 키는 이 사이트 주소에서 쓸 수 없게 되어 있어요. 구글 클라우드의 키 설정에서 웹사이트 제한에 ${location.origin}/* 를 넣어 주세요.`;
+  if (/^(ApiNotActivated|ApiTargetBlocked)/.test(reason)) return "이 키로는 Maps JavaScript API를 쓸 수 없어요. 구글 클라우드에서 API가 켜져 있고 키의 API 제한에 들어 있는지 확인해 주세요.";
+  return "키가 거절됐어요. 사파리나 크롬에서 woowoo320.github.io/bkk-krabi/ 주소로 열었는지 확인하고, 그래도 안 되면 키를 다시 넣어 주세요." + (reason ? ` (${reason})` : "");
+}
+const tellDenied = () => onDeny.forEach(f => f(denyMsg()));
+// 구글은 거절된 이유를 콘솔에만 적어 줘서, 거기서 읽어 화면에 보여 줘요.
+const conErr = console.error;
+console.error = (...a) => {
+  conErr.apply(console, a);
+  const m = /Google Maps JavaScript API error: (\w+)/.exec(String(a[0]));
+  if (m) { reason = m[1]; if (denied) tellDenied(); }
+};
+window.gm_authFailure = () => { denied = true; tellDenied(); };
+// 입력칸에서 키 저장. 붙여 넣을 때 섞인 공백이나 보이지 않는 글자는 빼요.
+function submitKey(v, start) {
+  v = v.replace(/[^\w.-]/g, ""); if (!v) return;
+  TripGM.setKey(v);
+  if (denied) location.reload(); else start(v);
 }
 
 const FIELDS = ["displayName", "formattedAddress", "rating", "userRatingCount", "regularOpeningHours", "photos", "nationalPhoneNumber", "priceLevel"];
@@ -186,7 +215,7 @@ async function fillInfo(box, Place, id, extra, fallback) {
     box.innerHTML = `${ph}<b>${esc(p.displayName || "")}</b>${extra || ""}${p.rating ? `<div>★ ${p.rating} (${(p.userRatingCount || 0).toLocaleString("ko-KR")})</div>` : ""}<div class="muted">${esc(p.formattedAddress || "")}</div>${p.nationalPhoneNumber ? `<div>${esc(p.nationalPhoneNumber)}</div>` : ""}${hrs}${fallback || ""}`;
   } catch (e) { const l = box.querySelector(".gload"); if (l) l.textContent = "구글 정보를 가져오지 못했어요."; }
 }
-window.TripGM = { KEYN, loadG, esc, CITY, fillInfo, key: () => { try { return localStorage.getItem(KEYN); } catch (e) { return null; } }, setKey: v => { try { v ? localStorage.setItem(KEYN, v) : localStorage.removeItem(KEYN); } catch (e) {} } };
+window.TripGM = { KEYN, loadG, submitKey, onDeny: f => { onDeny.push(f); if (denied) f(denyMsg()); }, denyMsg: () => denied ? denyMsg() : "", esc, CITY, fillInfo, key: () => { try { return localStorage.getItem(KEYN); } catch (e) { return null; } }, setKey: v => { try { v ? localStorage.setItem(KEYN, v) : localStorage.removeItem(KEYN); } catch (e) {} } };
 
 window.TripMap = { mount(root) {
   const total = LEGS.reduce((a, l) => a + km(l.a, l.b), 0), flights = LEGS.filter(l => l.m === "fly").length;
@@ -386,16 +415,18 @@ window.TripMap = { mount(root) {
         info.setContent(box); info.open({ map, anchor: stopMk[k] });
         try { const { places } = await Place.searchByText({ textQuery: P[k].q || P[k].n, locationBias: LL(k), fields: ["id"], maxResultCount: 1 }); if (places[0]) fillInfo(box, Place, places[0].id); else box.querySelector(".gload").textContent = "구글 정보를 찾지 못했어요."; } catch (e) { box.querySelector(".gload").textContent = "구글 정보를 가져오지 못했어요."; }
       }); });
+      if (denied) return;
       keyBox.hidden = true;
-      await settle(map); fitKeys(VIEWS.all[1]);
-      await ensure(LEGS.map(l => l.i).filter(major)); ready = true; map.addListener("idle", () => { labels(); nearLegs(); });
+      await settle(map); if (denied) return;
+      fitKeys(VIEWS.all[1]);
+      await ensure(LEGS.map(l => l.i).filter(major)); if (denied) return; ready = true; map.addListener("idle", () => { labels(); nearLegs(); });
       if (day) setDay(day); else rest();
-    } catch (e) { ready = false; keyBox.hidden = false; errEl.textContent = e.message || "지도를 열지 못했어요."; loading = null; }
+    } catch (e) { ready = false; keyBox.hidden = false; errEl.textContent = TripGM.denyMsg() || e.message || "지도를 열지 못했어요."; loading = null; }
   }
   // 키는 지우지 않아요. 카톡 같은 앱 안 브라우저는 주소를 구글에 안 넘겨서 맞는 키도 거절될 수 있어요.
-  window.gm_authFailure = () => { keyBox.hidden = false; const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|DaumApps/i.test(navigator.userAgent); errEl.textContent = inApp ? "앱 안 브라우저에서는 지도가 막혀요. 메뉴에서 '다른 브라우저로 열기'를 눌러 사파리나 크롬에서 열어 주세요." : "키가 거절됐어요. 사파리나 크롬에서 woowoo320.github.io/bkk-krabi/ 주소로 열었는지 확인해 주세요. 그래도 안 되면 키를 다시 넣어 주세요."; };
-  $("#gkeyok").onclick = () => { const v = $("#gkeyin").value.trim(); if (!v) return; try { localStorage.setItem(KEYN, v); } catch (e) {} start(v); };
+  TripGM.onDeny(m => { ready = false; keyBox.hidden = false; errEl.textContent = m; });
+  $("#gkeyok").onclick = () => submitKey($("#gkeyin").value, start);
   const saved = (() => { try { return localStorage.getItem(KEYN); } catch (e) { return null; } })();
-  if (saved) start(saved); else keyBox.hidden = false;
+  if (denied) return; if (saved) start(saved); else keyBox.hidden = false;
 } };
 }
