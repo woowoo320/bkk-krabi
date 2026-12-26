@@ -41,13 +41,14 @@ window.TripPlaces = { mount(root) {
   <div class="chips" id="pa">${["전체", ...Object.keys(AREAS)].map(a => `<button class="chip" data-a="${a}" aria-pressed="${a === "전체"}">${a}</button>`).join("")}</div>
   <div class="chips scrollx" id="pc">${cats.map(c => `<button class="chip" data-c="${c}" aria-pressed="${c === "전체"}">${CAT[c] ? CAT[c][0] + " " : ""}${c}</button>`).join("")}<button class="chip" data-c="mine" aria-pressed="false">⭐ 우리가 추가</button></div>
   <div class="mapbox"><div id="pmap"></div>
-    <div class="gkey" id="pkey" hidden><div><b>구글 지도 키를 넣어 주세요</b><p class="muted">이 브라우저에만 저장돼요. 현우님이 보낸 연결 링크를 열었다면 새로고침해 주세요.</p>
+    <div class="gkey" id="pkey" hidden><div><b>구글 지도 키를 넣어 주세요</b><p class="muted">이 브라우저에만 저장돼요. 지도가 열리는 다른 기기에서 이 탭 아래쪽 QR 코드를 띄우고 카메라로 찍으면 키를 치지 않아도 돼요.</p>
       <input id="pkeyin" type="password" autocomplete="off" placeholder="AIza..." aria-label="구글 지도 API 키"><button class="btn main" id="pkeyok">저장하고 지도 보기</button><p class="gerr" id="perr" role="alert"></p></div></div>
     <div class="mapcap"><b id="pcount"></b><span id="pnote"></span></div>
     <button class="fab" id="padd" type="button" hidden>＋ 장소 추가</button>
   </div>
   <ol class="plist" id="plist"></ol>
-  <div class="linkbox card"><b>📲 다른 폰에서도 똑같이 쓰기</b><p class="muted" id="lkmsg"></p><button class="btn" id="plink" type="button">연결 링크 보내기</button>
+  <div class="linkbox card"><b>📲 다른 폰에서도 똑같이 쓰기</b><p class="muted" id="lkmsg"></p><div class="row"><button class="btn main" id="pqr" type="button" aria-expanded="false" aria-controls="qrbox">QR 코드 보기</button><button class="btn" id="plink" type="button">연결 링크 보내기</button></div>
+    <div class="qrbox" id="qrbox" hidden><div id="qrimg" role="img" aria-label="다른 폰 연결 QR 코드"></div><p class="muted">폰 카메라로 비추고 뜨는 주소를 누르면 지도 키가 저장돼요. QR에 키가 들어 있으니 이 화면을 찍어서 다른 곳에 올리지 마세요.</p></div>
     <details class="syncset" id="syncset"><summary>공유 저장소 주소 넣기 (처음 한 번)</summary>
       <form id="syncform" class="row2"><input type="url" id="syncin" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" aria-label="공유 저장소 주소"><button class="btn main" type="submit">연결</button></form>
       <p class="gerr2" id="syncerr" role="alert"></p></details></div>
@@ -246,6 +247,18 @@ window.TripPlaces = { mount(root) {
       ? "이 링크를 카톡으로 보내서 다른 폰에서 한 번 열면, 지도 키와 공유 저장소가 같이 연결돼요. 링크에 키가 들어 있으니 둘끼리만 주고받아 주세요."
       : "공유 저장소가 아직 연결되지 않았어요. 지금은 지도 키만 담긴 링크가 만들어지고, 추가한 장소는 각자 폰에만 저장돼요.";
   }
+  // QR은 이 브라우저 안에서만 그려요. 키가 들어 있어서 외부 QR 서비스에 보내면 안 돼요.
+  const loadQR = () => window.qrcode ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "qrcode.js?v=1"; s.onload = res; s.onerror = rej; document.head.append(s); });
+  $("#pqr").onclick = async () => {
+    const SY = window.TripSync, box = $("#qrbox"), b = $("#pqr");
+    const close = () => { box.hidden = true; $("#qrimg").textContent = ""; b.textContent = "QR 코드 보기"; b.setAttribute("aria-expanded", "false"); };
+    if (!box.hidden) return close();
+    if (!SY || !SY.hasKey()) { TR && TR.toast("먼저 이 기기에 지도 키를 넣어 주세요."); return; }
+    try { await loadQR(); } catch (e) { TR && TR.toast("QR 코드를 만들지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
+    const q = window.qrcode(0, "M"); q.addData(SY.link()); q.make();
+    $("#qrimg").innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+    box.hidden = false; b.textContent = "QR 코드 숨기기"; b.setAttribute("aria-expanded", "true");
+  };
   $("#plink").onclick = async () => {
     const SY = window.TripSync; if (!SY || !SY.hasKey()) { TR && TR.toast("먼저 이 폰에 지도 키를 넣어 주세요."); return; }
     const u = SY.link();
