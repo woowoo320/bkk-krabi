@@ -224,7 +224,7 @@ window.TripMap = { mount(root) {
   <p class="lead">정한 일정 전체 ${LEGS.length}구간 · 비행 ${flights}번 · 직선거리로 약 ${Math.round(total).toLocaleString("ko-KR")}km. 날짜를 고르면 그날 들르는 곳이 순서대로 이어져 보여요.</p>
   <div class="chips mapdays" id="mdays" role="group" aria-label="날짜 고르기"><button class="chip" data-day="" aria-pressed="true">전체</button>${DAYS.map(d => `<button class="chip" data-day="${d}" aria-pressed="false">${d}</button>`).join("")}</div>
   <div class="mapbox"><div id="gmap"></div>
-    <div class="gkey" id="gkey" hidden><div><b>구글 지도 키를 넣어 주세요</b><p class="muted">이 브라우저에만 저장돼요. 해인 님도 같은 키를 한 번 넣으면 돼요.</p>
+    <div class="gkey" id="gkey" hidden><div><b>구글 지도 키를 넣어 주세요</b><p class="muted">이 브라우저에만 저장돼요. 지도가 열리는 다른 기기의 먹거리·놀거리 탭 아래쪽에서 QR 코드를 띄우고 카메라로 찍으면 키를 치지 않아도 돼요.</p>
       <input id="gkeyin" type="password" autocomplete="off" placeholder="AIza..." aria-label="구글 지도 API 키"><button class="btn main" id="gkeyok">저장하고 지도 보기</button><p class="gerr" id="gerr" role="alert"></p></div></div>
     <div class="mapcap" id="mapcap" aria-live="polite"><b>전체 여정</b><span>12/29 → 1/7</span></div>
     <div class="mapctl"><button class="btn main" id="mplay">▶ 동선 재생</button>

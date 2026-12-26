@@ -411,6 +411,7 @@ body.disco .hero{animation:disco .35s steps(1) infinite}
 .gacts .btn.main{background:var(--coral);color:#fff}.gacts .btn.ghost{background:transparent;border:1px solid #c9d6d4}
 .gacts .btn.warn{background:#d93d20;color:#fff;border-color:#d93d20}
 .linkbox{margin:20px auto 0;max-width:var(--w,1100px);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.qrbox[hidden]{display:none}.qrbox{display:flex;flex-direction:column;gap:8px;width:100%}#qrimg{width:min(320px,100%);background:#fff;border-radius:12px;overflow:hidden}#qrimg svg{display:block;width:100%;height:auto}
 .linkbox p{margin:0}.linkbox details{width:100%}.linkbox summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:36px;display:flex;align-items:center}
 .row2{display:flex;gap:8px;margin-top:6px}.row2 input{flex:1;min-width:0}.gerr2{color:var(--coral2);font-size:14px;margin:6px 0 0;min-height:1.2em}
 html.lock,html.lock body{overflow:hidden}
