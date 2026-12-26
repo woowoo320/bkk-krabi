@@ -13,6 +13,8 @@ const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { ret
   history.replaceState(null, "", location.pathname + location.search + "#places");
   window.__tripLinked = true;
 })();
+// 사이트가 이미 열린 탭에서 연결 링크를 열면 주소 뒤쪽만 바뀌어서, 새로고침해야 키가 저장돼요.
+addEventListener("hashchange", () => { if (/^#(.*&)?(k|s)=/.test(location.hash)) location.reload(); });
 
 const url = () => ls.get(SKEY);
 let pendingN = 0, listener = null, timer = 0, lastJson = "";
