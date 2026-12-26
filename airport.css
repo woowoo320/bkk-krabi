@@ -1,0 +1,50 @@
+/* 공항 길찾기 */
+.ap{word-break:keep-all;overflow-wrap:anywhere}
+.ap-nav{position:sticky;top:0;z-index:4;background:var(--bg);padding-block:10px;margin:0 0 18px}
+.ap-nav .chip{min-height:44px}
+.ap-nav small{opacity:.75;font-variant-numeric:tabular-nums}
+.ap-stop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:28px 40px;align-items:start}
+.ap-head{grid-column:1/-1}
+.ap-date{margin:0 0 4px;font-weight:700;color:var(--coral2)}
+.ap-head .lead{margin:0 0 14px}
+.ap-times{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 28px}
+.ap-times b{display:block;font:400 26px/1.1 "Do Hyeon",sans-serif;font-variant-numeric:tabular-nums}
+.ap-times span{font-size:14px;color:var(--mute)}
+.ap-side{grid-column:2;grid-row:2;display:grid;gap:14px;position:sticky;top:76px}
+.ap-floors:hover{transform:none}
+.ap-floors ol{list-style:none;margin:12px 0 8px;padding:0}
+.ap-floors li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:2px solid var(--line)}
+.ap-floors li:last-child{border-bottom:2px solid var(--line)}
+.ap-floors li>b{font:400 18px/1.15 "Do Hyeon",sans-serif}
+.ap-floors li>span{font-size:14px;line-height:1.45}
+.ap-floors li.off{color:var(--mute)}
+.ap-nums{display:flex;flex-wrap:wrap;gap:4px;max-width:84px;justify-content:flex-end}
+.ap-nums i,.ap-n{display:grid;place-items:center;border-radius:50%;background:var(--sea);color:#fff;font:400 15px/1 "Do Hyeon",sans-serif}
+.ap-nums i{width:24px;height:24px}
+.ap-floors .muted{font-size:13px;margin:0}
+.ap-trap{background:var(--sand);border-radius:16px;padding:16px 18px}
+.ap-trap ul{margin:8px 0 0;padding-left:18px}
+.ap-trap li+li{margin-top:6px}
+.ap-steps{grid-column:1;grid-row:2;list-style:none;margin:0;padding:0}
+.ap-steps>li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;position:relative;padding-bottom:32px}
+.ap-steps>li:not(:last-child)::before{content:"";position:absolute;left:18px;top:42px;bottom:4px;width:2px;background:var(--line)}
+.ap-n{width:38px;height:38px;font-size:20px}
+.ap-body h3{padding-top:8px}
+.ap-body>p{margin:6px 0 10px;max-width:62ch}
+.ap-signs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ap-look{font-size:13px;color:var(--mute);margin-right:2px}
+.ap-signs b{background:#ffd21f;color:#16181a;border-radius:5px;padding:3px 9px;font-size:15px;font-weight:700;line-height:1.4}
+.ap-photo{margin:12px 0 0}
+.ap-photo img{display:block;width:100%;height:auto;max-height:460px;object-fit:cover;border-radius:12px;background:var(--line)}
+.ap-photo figcaption{font-size:14px;line-height:1.5;margin-top:6px}
+.ap-photo figcaption span{display:block;font-size:12px;color:var(--mute)}
+.ap-photo figcaption a{color:inherit}
+.ap-src{grid-column:1/-1}
+.ap-src summary{cursor:pointer;min-height:44px;align-content:center;color:var(--mute)}
+.ap-src li{margin:6px 0}
+@media(max-width:860px){
+  .ap-stop{grid-template-columns:minmax(0,1fr);gap:22px}
+  .ap-side,.ap-steps{grid-column:1;grid-row:auto}
+  .ap-side{position:static}
+  .ap-steps>li{gap:12px}
+}
