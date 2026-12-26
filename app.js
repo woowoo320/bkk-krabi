@@ -348,7 +348,7 @@ function vInfo() {
   return `<h2>항공 · 모두 발권 완료</h2>
   <div class="card scroll"><table class="stack"><thead><tr><th>날짜</th><th>구간</th><th>편명 · 시간</th><th>수하물(1인)</th><th class="n">2인 금액</th></tr></thead>
   <tbody>${T.flights.map(f => `<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td>${esc(f[2])}</td><td>${esc(f[3])}</td><td class="n">${won(f[4])}</td></tr>`).join("")}</tbody></table></div>
-  <p class="muted">1/6은 공항이 바뀌어요: 돈므앙(DMK)에서 자고 수완나품(BKK)에서 출발. 12/30 도착과 1/1 출발은 모두 수완나품이에요.</p>
+  <p class="muted">1/6은 공항이 바뀌어요: 돈므앙(DMK)에서 자고 수완나품(BKK)에서 출발. 12/30 도착과 1/1 출발은 모두 수완나품이에요. <a href="#airport">공항마다 어디로 가는지 사진으로 보기</a></p>
   <div class="sec"><h2>숙소 · 모두 예약 완료</h2>
   <div class="grid">${T.hotels.map(h => `<div class="card"><span class="pill done">예약 완료</span><h3 style="margin-top:8px">${esc(h.name)}</h3><p><b>${esc(h.when)}</b> · ${esc(h.room)} · ${won(h.cost)}</p><p class="muted">${esc(h.info)}</p><p class="links"><a href="${gmap(h.name.replace(/ \(.*\)/, ""), "")}" target="_blank" rel="noopener">구글 지도에서 열기</a></p></div>`).join("")}</div></div>
   <div class="sec"><h2>노션 원본</h2><div class="card"><ul style="margin:0;padding-left:20px">
@@ -361,12 +361,13 @@ function vInfo() {
 }
 
 // ---------- 렌더 ----------
-const VIEWS = { home: vHome, days: vDays, map: () => "", places: () => "", pick: vPick, money: vMoney, todo: vTodo, info: vInfo };
+const VIEWS = { home: vHome, days: vDays, map: () => "", airport: () => "", places: () => "", pick: vPick, money: vMoney, todo: vTodo, info: vInfo };
 let cur = "home", pending = false;
 function render() {
   document.dispatchEvent(new Event("trip:data"));
   const el = $("#v-" + cur);
   if (cur === "places") { if (!el.dataset.built && window.TripPlaces) { el.dataset.built = 1; window.TripPlaces.mount(el); } return; }
+  if (cur === "airport") { if (!el.dataset.built && window.TripAirport) { el.dataset.built = 1; window.TripAirport.mount(el); } return; }
   if (cur === "map") { if (!el.dataset.built && window.TripMap) { el.dataset.built = 1; window.TripMap.mount(el); } return; }
   const a = document.activeElement;
   if (a && el.contains(a) && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /text|search|number|url/.test(a.type)))) { pending = true; return; }
