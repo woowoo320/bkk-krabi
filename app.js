@@ -363,12 +363,13 @@ function vInfo() {
 }
 
 // ---------- 렌더 ----------
-const VIEWS = { home: vHome, days: vDays, map: () => "", airport: () => "", places: () => "", pick: vPick, money: vMoney, todo: vTodo, info: vInfo };
+const VIEWS = { home: vHome, docs: () => "", days: vDays, map: () => "", airport: () => "", places: () => "", pick: vPick, money: vMoney, todo: vTodo, info: vInfo };
 let cur = "home", pending = false;
 function render() {
   document.dispatchEvent(new Event("trip:data"));
   const el = $("#v-" + cur);
   if (cur === "places") { if (!el.dataset.built && window.TripPlaces) { el.dataset.built = 1; window.TripPlaces.mount(el); } return; }
+  if (cur === "docs") { if (!el.dataset.built && window.TripVault) { el.dataset.built = 1; window.TripVault.mount(el); } return; }
   if (cur === "airport") { if (!el.dataset.built && window.TripAirport) { el.dataset.built = 1; window.TripAirport.mount(el); } return; }
   if (cur === "map") { if (!el.dataset.built && window.TripMap) { el.dataset.built = 1; window.TripMap.mount(el); } return; }
   const a = document.activeElement;

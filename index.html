@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="style.css?v=20261226b">
 <link rel="stylesheet" href="opening.css?v=1">
 <link rel="stylesheet" href="airport.css?v=20261226a">
+<link rel="stylesheet" href="vault.css?v=20261229b">
 </head>
 <body>
 <header class="top">
@@ -93,6 +94,7 @@
   </div>
   <nav class="tabs scroll" aria-label="메뉴"><span class="ink" id="ink"></span>
     <a href="#home">한눈에</a>
+    <a href="#docs">서류함</a>
     <a href="#days">날짜별 일정</a>
     <a href="#map">이동 지도</a>
     <a href="#airport">공항 길찾기</a>
@@ -106,6 +108,7 @@
 
 <main>
   <section id="v-home" class="view band"></section>
+  <section id="v-docs" class="view band"></section>
   <section id="v-days" class="view band"></section>
   <section id="v-map" class="view band"></section>
   <section id="v-airport" class="view band"></section>
@@ -122,12 +125,13 @@
 
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=20261229a"></script>
+<script src="data.js?v=20261229b"></script>
+<script src="vault.js?v=20261229b"></script>
 <script src="sync.js?v=20261226b"></script>
 <script src="map.js?v=20261229a"></script>
 <script src="places.js?v=20261226b"></script>
 <script src="airport.js?v=20261229a"></script>
-<script src="app.js?v=20261229a"></script>
+<script src="app.js?v=20261229b"></script>
 <script src="opening.js?v=1"></script>
 <script src="fun.js?v=20261221f"></script>
 </body>
