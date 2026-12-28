@@ -94,7 +94,7 @@ const dayById = id => T.days.find(d => d.id === id);
 const dayAreas = { d1229: [], d1230: ["방콕"], d1231: ["방콕"], d0101: ["방콕", "크라비"], d0102: ["크라비"], d0103: ["크라비"], d0104: ["크라비"], d0105: ["크라비", "돈므앙"], d0106: ["돈므앙", "방콕"], d0107: [] };
 const slotOrder = t => {
   if (/^\d\d:\d\d$/.test(t)) { const h = +t.slice(0, 2); return h < 4 ? 0.5 : h < 11 ? 1 : h < 14 ? 2 : h < 17 ? 3 : h < 21 ? 4 : 5; }
-  return { "새벽": 0.6, "오전": 1, "낮": 2, "오후": 3, "나머지": 3.5, "저녁": 4, "밤": 5, "자정": 5.9 }[t] ?? 3;
+  return { "새벽": 0.6, "오전": 1, "낮": 2, "오후": 3, "나머지": 3.5, "저녁": 4, "밤": 5, "자정": 5.9, "자정쯤": 5.9 }[t] ?? 3;
 };
 function placed() { return allCands().filter(c => get("picks", c.id).day).map(c => ({ c, p: get("picks", c.id) })); }
 function decChoice(d) { const ch = get("decisions", d.id).choice; return d.options.find(o => o.id === ch); }
@@ -116,7 +116,7 @@ function transferSum() {
 // ---------- 화면: 한눈에 ----------
 function vHome() {
   const b = budget(), left = T.cap - b.total;
-  const todoLeft = T.todos.filter(t => !get("todos", t[1]).done).length + Object.values(S.mytodos).filter(t => !t.done).length;
+  const todoLeft = T.todos.filter(t => !todoDone(t)).length + Object.values(S.mytodos).filter(t => !t.done).length;
   const decLeft = T.decisions.filter(d => !decChoice(d)).length + T.transfers.filter(t => !get("transfers", t.id).choice).length;
   const pc = placed().length;
   const nm = names();
@@ -128,11 +128,11 @@ function vHome() {
     <div class="stat card"><b data-n="${pc}">${pc}</b><span>일정에 넣은 후보 · 둘 다 찜 ${both}개</span></div>
     <div class="stat card ${todoLeft ? "alert" : ""}"><b data-n="${todoLeft}">${todoLeft}</b><span>남은 할 일</span></div>
   </div>
-  <div class="sec">
+  ${T.decisions.length ? `<div class="sec">
     <h2>지금 고를 것</h2>
     <p class="lead">하나를 누르면 바로 저장되고 예산에도 반영돼요. 예약까지 끝나면 '예약함'을 켜 주세요.</p>
     <div class="grid">${T.decisions.map(decCard).join("")}</div>
-  </div>
+  </div>` : ""}
   <div class="sec">
     <h2>남은 할 일 (급한 것)</h2>
     <div class="card">${T.todos.filter(t => t[0] === "now").map(todoRow).join("")}
@@ -143,7 +143,7 @@ function vHome() {
     <ol class="card" style="padding-left:36px;margin:0">
       <li><a href="#pick">후보 고르기</a>에서 마음에 드는 곳에 각자 ♥ 누르기 (${esc(nm.a)} · ${esc(nm.b)})</li>
       <li>'둘 다 찜'으로 거른 다음, 날짜와 시간대를 골라 일정에 넣기</li>
-      <li>위의 피피섬·생추어리, <a href="#pick">공항 이동 6구간</a> 고르기</li>
+      <li><a href="#pick">공항 이동 6구간</a> 고르기</li>
       <li><a href="#money">예산</a>에서 상한 안인지 확인하고 예약하기</li>
     </ol>
   </div>`;
@@ -295,7 +295,7 @@ function trCard(t) {
 // ---------- 화면: 예산 ----------
 function vMoney() {
   const b = budget();
-  const parts = [["결제 완료", b.paid, "#0a6b74"], ["꼭 쓸 돈", b.must, "#3cc4c0"], ["정한 일정 (라일레이·입장료·코끼리·카약·자전거)", b.fixed + b.dec, "#ffb08a"], ["일정에 넣은 후보", b.picks, "#ff5a3c"]];
+  const parts = [["결제 완료", b.paid, "#0a6b74"], ["꼭 쓸 돈", b.must, "#3cc4c0"], ["정한 일정 (라일레이·입장료·왓 사켓·카오산)", b.fixed + b.dec, "#ffb08a"], ["일정에 넣은 후보", b.picks, "#ff5a3c"]];
   const max = Math.max(T.cap * 1.08, b.total * 1.03);
   const pct = v => (v / max * 100).toFixed(2) + "%";
   const left = T.cap - b.total;
@@ -326,8 +326,10 @@ function vMoney() {
 }
 
 // ---------- 화면: 할 일 ----------
+// t[3]이 true면 이미 끝난 일로 시작해요 (체크를 풀면 그 값이 우선)
+function todoDone(t) { return !!(get("todos", t[1]).done ?? t[3]); }
 function todoRow(t) {
-  const done = !!get("todos", t[1]).done;
+  const done = todoDone(t);
   return `<label class="chk ${done ? "done" : ""}"><input type="checkbox" data-act="todo" data-id="${t[1]}" ${done ? "checked" : ""}><span>${esc(t[2])}</span></label>`;
 }
 function vTodo() {

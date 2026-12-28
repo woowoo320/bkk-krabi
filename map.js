@@ -23,7 +23,7 @@ const P = {
   KHAO: { q: "Khaosan Road Bangkok", n: "카오산 로드", lat: 13.7589, lon: 100.49724 },
   SAANTI: { q: "SAANTI Thai massage Songwat", n: "SAANTI 마사지", lat: 13.73807, lon: 100.50802 },
   NAIMONG: { q: "Nai Mong Hoi Thod Bangkok", n: "나이몽 호이텃", lat: 13.7422, lon: 100.51074 },
-  CAFE: { q: "Mother Roaster Talat Noi", n: "딸랏노이 카페", lat: 13.73299, lon: 100.51232 },
+  SIAM: { q: "Siam Paragon Bangkok", n: "시암 쇼핑", lat: 13.7462, lon: 100.5348 },
   NAIEK: { q: "Nai Ek Roll Noodle Yaowarat", n: "야오와랏 저녁", lat: 13.74011, lon: 100.50994 },
   RIVER: { q: "Si Phraya Pier Bangkok", n: "새해맞이 강변", lat: 13.7284, lon: 100.51334 },
   LUMP: { q: "Lumphini Park Bangkok", n: "룸피니 공원", lat: 13.73143, lon: 100.5417 },
@@ -53,9 +53,9 @@ const MRT_BKK = [...MRT_S, [13.7257, 100.5457], [13.7231, 100.5601], [13.7385, 1
 const MRT_KP = [[13.7978, 100.55], [13.7982, 100.5512], [13.8029, 100.5538], [13.8137, 100.56], [13.8063, 100.5733], [13.7787, 100.5737], [13.7578, 100.565], [13.7487, 100.5633], ...ARL];
 const SEA = [[8.027, 98.8175], [8.016, 98.8255]];
 const LEGS = [
-  ["12/29", "home", "ICN", "bus", "10:00쯤 7200 공항버스"],
+  ["12/29", "home", "ICN", "car", "10:30쯤 부모님 차, 12:40까지 도착"],
   ["12/29", "ICN", "PKX", "fly", "15:40 인천 출발"],
-  ["12/30", "PKX", "BKK", "fly", "00:05 방콕 도착"],
+  ["12/30", "PKX", "BKK", "fly", "MU2071 19:55 → 00:05"],
   ["12/30", "BKK", "UTOR", "car", "새벽 공항 택시, 체크인하고 자기"],
   ["12/30", "UTOR", "HSK", "walk", "09:30 딸랏노이 골목 산책, 10시부터 카페"],
   ["12/30", "HSK", "URAI", "walk", "11:45 송왓 로드 점심"],
@@ -66,9 +66,9 @@ const LEGS = [
   ["12/30", "KHAO", "UTOR", "car", "자정쯤 그랩으로 숙소"],
   ["12/31", "UTOR", "SAANTI", "walk", "조식 뒤 10:30 발 마사지"],
   ["12/31", "SAANTI", "NAIMONG", "walk", "12:00 굴 오믈렛 점심"],
-  ["12/31", "NAIMONG", "UTOR", "walk", "13:00 숙소에서 쉬기"],
-  ["12/31", "UTOR", "CAFE", "walk", "15:00 딸랏노이 카페 (가게는 그날 골라요)"],
-  ["12/31", "CAFE", "NAIEK", "walk", "17:00 야오와랏 길거리 음식"],
+  ["12/31", "NAIMONG", "UTOR", "walk", "13:00 숙소에서 낮잠"],
+  ["12/31", "UTOR", "SIAM", "car", "14:30 그랩, 15:00 시암 쇼핑"],
+  ["12/31", "SIAM", "NAIEK", "car", "16:30 그랩, 17:00 야오와랏 길거리 음식"],
   ["12/31", "NAIEK", "RIVER", "walk", "20:30 강변 자리 잡고 새해 카운트다운"],
   ["12/31", "RIVER", "UTOR", "walk", "자정 지나 걸어서 숙소"],
   ["1/1", "UTOR", "LUMP", "rail", "09:30 룸피니 공원 산책", MRT_S],
